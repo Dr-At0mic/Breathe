@@ -1,0 +1,65 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# ML artifacts (large; export via inv export-serving)
+ml/training/checkpoints/
+ml/training/logs/
+ml/training/data/cache/
+ml/training/data/processed/
+ml/training/exports/
+ml/training/.venv/
+
+# OSRM graph data (large)
+infrastructure/docker/osrm-data/*.osm.pbf
+infrastructure/docker/osrm-data/*.osrm*
+
+# Garage local secrets (use garage.toml.example as template)
+infrastructure/docker/garage.toml
+
+# Firebase Admin SDK (push notifications) — never commit
+infrastructure/secrets/firebase-service-account.json
+**/firebase-service-account*.json
+
+# Android release signing
+apps/mobile/android/key.properties
+apps/mobile/android/*.jks
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins-dependencies
+apps/mobile/build/
+apps/mobile/.dart_tool/
+
+# Logs
+*.log
+logs/
+
+# Docker
+*.pid
+
+# Legacy / internal development notes (not published docs)
+docs/development/

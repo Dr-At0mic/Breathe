@@ -1,0 +1,6 @@
+# Copy to `android/key.properties` (gitignored) for Play Store release builds.
+# Generate keystore: keytool -genkey -v -keystore breathe-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias breathe
+storePassword=your-store-password
+keyPassword=your-key-password
+keyAlias=breathe
+storeFile=../breathe-release.jks

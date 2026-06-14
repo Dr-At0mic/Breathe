@@ -1,0 +1,176 @@
+# Breathe monorepo — full stack
+# From repo root: npm run docker:up  (applies docker-compose.dev.yml for localhost ports)
+#
+# Production: docker compose -f docker-compose.yml up -d  (no host ports on data/ML services)
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: breathe-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes ${REDIS_PASSWORD:+--requirepass $REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+    expose:
+      - "6379"
+    networks:
+      - breathe
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: breathe-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-breathe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-breathe}
+      POSTGRES_DB: ${POSTGRES_DB:-breathe}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-breathe} -d ${POSTGRES_DB:-breathe}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - breathe
+
+  garage:
+    image: dxflrs/garage:v2.1.0
+    container_name: breathe-garage
+    restart: unless-stopped
+    volumes:
+      - ./infrastructure/docker/garage.toml:/etc/garage.toml:ro
+      - garage_meta:/var/lib/garage/meta
+      - garage_data:/var/lib/garage/data
+    expose:
+      - "3900"
+      - "3901"
+      - "3902"
+      - "3903"
+    environment:
+      RUST_LOG: info
+    networks:
+      - breathe
+
+  garage-webui:
+    image: khairul169/garage-webui:latest
+    container_name: breathe-garage-webui
+    restart: unless-stopped
+    profiles:
+      - dev
+    volumes:
+      - ./infrastructure/docker/garage.toml:/etc/garage.toml:ro
+    ports:
+      - "3909:3909"
+    environment:
+      S3_REGION: eu-west-2
+      API_BASE_URL: http://garage:3903
+      S3_ENDPOINT_URL: http://garage:3900
+      API_ADMIN_KEY: ${GARAGE_ADMIN_TOKEN:-local-dev-only}
+    depends_on:
+      garage:
+        condition: service_started
+    networks:
+      - breathe
+
+  ml-serving:
+    build:
+      context: ./services/ml-serving
+    image: breathe-ml-serving
+    container_name: breathe-ml-serving
+    restart: unless-stopped
+    expose:
+      - "8500"
+    environment:
+      TIMEZONE: Asia/Kolkata
+      ORT_THREADS: "0"
+      ML_API_KEY: ${ML_API_KEY:-}
+      ML_REQUIRE_AUTH: ${ML_REQUIRE_AUTH:-false}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8500/healthz').status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - breathe
+
+  api:
+    build:
+      context: ./services/api
+    image: breathe-api
+    container_name: breathe-api
+    restart: unless-stopped
+    expose:
+      - "3000"
+    volumes:
+      - ./infrastructure/secrets:/run/secrets:ro
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      API_PREFIX: v1
+      DATABASE_URL: postgresql://${POSTGRES_USER:-breathe}:${POSTGRES_PASSWORD:-breathe}@postgres:5432/${POSTGRES_DB:-breathe}
+      REDIS_URL: redis://redis:6379
+      ML_SERVICE_URL: http://ml-serving:8500
+      ML_SERVICE_API_KEY: ${ML_API_KEY:-}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-before-prod}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-local-dev-only-change-before-prod}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:5174}
+      GARAGE_ENDPOINT: http://garage:3900
+      GARAGE_REGION: eu-west-2
+      GARAGE_BUCKET: breathe
+      GARAGE_ACCESS_KEY: ${GARAGE_ACCESS_KEY:-}
+      GARAGE_SECRET_KEY: ${GARAGE_SECRET_KEY:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      MIGRATIONS_RUN: ${MIGRATIONS_RUN:-true}
+      ML_DRIFT_SCHEDULER_ENABLED: ${ML_DRIFT_SCHEDULER_ENABLED:-false}
+      FIREBASE_SERVICE_ACCOUNT_PATH: /run/secrets/firebase-service-account.json
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      AIR_QUALITY_PROVIDER: openmeteo
+      GEOCODING_PROVIDER: nominatim
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      ml-serving:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/v1/config/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - breathe
+
+  osrm:
+    image: osrm/osrm-backend:v5.24.0
+    container_name: breathe-osrm
+    restart: unless-stopped
+    profiles:
+      - osrm
+    volumes:
+      - ./infrastructure/docker/osrm-data:/data:ro
+    ports:
+      - "${OSRM_PUBLISH_PORT:-5001}:5000"
+    command: osrm-routed --algorithm mld /data/map.osrm
+    networks:
+      - breathe
+
+networks:
+  breathe:
+    driver: bridge
+
+volumes:
+  redis_data:
+  postgres_data:
+  garage_meta:
+  garage_data:

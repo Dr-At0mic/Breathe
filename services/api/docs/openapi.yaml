@@ -1,0 +1,1386 @@
+openapi: 3.0.3
+info:
+  title: Breathe API
+  description: Air Quality Prediction & Travel Wellness – REST API for the Breathe mobile app
+  version: 1.0.0
+  contact:
+    name: Breathe
+
+servers:
+  - url: http://localhost:8080/v1
+    description: Local development (common in this repo's .env)
+  - url: http://localhost:3000/v1
+    description: Local development (default PORT)
+  - url: https://api.breathe.app/v1
+    description: Production
+
+tags:
+  - name: Auth
+  - name: User
+  - name: Location
+  - name: Air Quality
+  - name: Trips
+  - name: Archive
+  - name: Notifications
+  - name: Content
+  - name: Config
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/register/request-otp:
+    post:
+      tags: [Auth]
+      summary: Start signup — send email OTP
+      description: Stores a pending registration in Redis (10 min TTL). Requires SMTP in production; in development OTP may be logged if SMTP is unset.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, displayName]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+                displayName: { type: string }
+      responses:
+        '200':
+          description: OTP sent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RegisterOtpSent' }
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /auth/register/verify:
+    post:
+      tags: [Auth]
+      summary: Complete signup — verify OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, otp]
+              properties:
+                email: { type: string, format: email }
+                otp: { type: string, pattern: '^\\d{6}$' }
+      responses:
+        '200':
+          description: Account created; tokens returned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200':
+          description: New tokens + user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Logged out
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /users/me:
+    get:
+      tags: [User]
+      summary: Get current user
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfile' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [User]
+      summary: Update profile
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName: { type: string }
+                avatarUrl: { type: string, format: uri }
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfile' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /users/me/avatar:
+    post:
+      tags: [User]
+      summary: Upload avatar
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Avatar uploaded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  avatarUrl: { type: string }
+
+  /users/me/health-preferences:
+    get:
+      tags: [User]
+      summary: Get health preferences
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Health preferences
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthPreferences' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [User]
+      summary: Update health preferences
+      description: All fields optional. Include `auraInsightEnabled` so the Health / Aura toggle persists; when false, `GET /air-quality/current` insights use template copy only (`insights.source` = `aura_off`), with no LLM or Redis LLM cache.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pollen: { type: boolean }
+                asthmaFriendly: { type: boolean }
+                uv: { type: boolean }
+                pm25: { type: boolean }
+                auraInsightEnabled: { type: boolean }
+      responses:
+        '200':
+          description: Updated preferences
+
+  /users/me/notifications:
+    get:
+      tags: [User]
+      summary: Get notification settings
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Notification settings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationSettings' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [User]
+      summary: Update notification settings
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled: { type: boolean }
+      responses:
+        '200':
+          description: Updated settings
+
+  /users/me/push-token:
+    post:
+      tags: [User]
+      summary: Register push token
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, platform]
+              properties:
+                token: { type: string }
+                platform: { type: string, enum: [android, ios] }
+      responses:
+        '200':
+          description: Token registered
+
+  /locations/current:
+    get:
+      tags: [Location]
+      summary: Get current location
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: lat
+          in: query
+          schema: { type: number, format: double }
+        - name: lon
+          in: query
+          schema: { type: number, format: double }
+        - name: useDeviceLocation
+          in: query
+          schema: { type: boolean }
+          description: Use device GPS for current location
+      responses:
+        '200':
+          description: Current location label and coords
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CurrentLocation' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /locations/search:
+    get:
+      tags: [Location]
+      summary: Place search (geocoding)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: types
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Place results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items: { $ref: '#/components/schemas/PlaceResult' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /locations/places/{placeId}:
+    get:
+      tags: [Location]
+      summary: Get place details
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: placeId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Place details
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlaceResult' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /locations/saved:
+    get:
+      tags: [Location]
+      summary: List saved locations
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: label
+          in: query
+          schema: { type: string, enum: [home, work, gym, family, custom] }
+      responses:
+        '200':
+          description: Saved locations with AQI
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SavedLocationsList' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Location]
+      summary: Add saved location
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [address, displayName, label, placeId, lat, lon]
+              properties:
+                address: { type: string }
+                displayName: { type: string }
+                label: { type: string, enum: [home, work, gym, family, custom] }
+                placeId: { type: string }
+                lat: { type: number }
+                lon: { type: number }
+      responses:
+        '200':
+          description: Created location
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SavedLocation' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /locations/saved/{id}:
+    get:
+      tags: [Location]
+      summary: Get saved location detail
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Location with AQI and 24h forecast
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SavedLocationDetail' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Location]
+      summary: Update saved location
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName: { type: string }
+                icon: { type: string }
+                label: { type: string }
+      responses:
+        '200':
+          description: Updated location
+    delete:
+      tags: [Location]
+      summary: Delete saved location
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Deleted
+
+  /locations/saved/{id}/set-primary:
+    post:
+      tags: [Location]
+      summary: Set as primary location
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Primary set
+
+  /air-quality/current:
+    get:
+      tags: [Air Quality]
+      summary: Current AQI
+      description: Uses the authenticated user's `auraInsightEnabled` health preference; when false, `insights.source` is `aura_off` (template text only, no LLM/LLM-cache).
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: lat
+          in: query
+          schema: { type: number }
+        - name: lon
+          in: query
+          schema: { type: number }
+        - name: placeId
+          in: query
+          schema: { type: string }
+        - name: units
+          in: query
+          schema: { type: string, enum: [metric, imperial] }
+      responses:
+        '200':
+          description: Current AQI and metrics
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AirQualityCurrent' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /air-quality/forecast/hourly:
+    get:
+      tags: [Air Quality]
+      summary: Hourly forecast (24h)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: lat
+          in: query
+          schema: { type: number }
+        - name: lon
+          in: query
+          schema: { type: number }
+        - name: placeId
+          in: query
+          schema: { type: string }
+        - name: hours
+          in: query
+          schema: { type: integer, default: 24 }
+      responses:
+        '200':
+          description: Hourly slots
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AirQualityHourlySlots' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /air-quality/forecast/daily:
+    get:
+      tags: [Air Quality]
+      summary: Daily forecast
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: lat
+          in: query
+          schema: { type: number }
+        - name: lon
+          in: query
+          schema: { type: number }
+        - name: placeId
+          in: query
+          schema: { type: string }
+        - name: startDate
+          in: query
+          schema: { type: string, format: date }
+        - name: endDate
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Daily AQI
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AirQualityDailyDays' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /air-quality/historical:
+    get:
+      tags: [Air Quality]
+      summary: Historical trends
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: lat
+          in: query
+          schema: { type: number }
+        - name: lon
+          in: query
+          schema: { type: number }
+        - name: placeId
+          in: query
+          schema: { type: string }
+        - name: startDate
+          in: query
+          schema: { type: string }
+        - name: endDate
+          in: query
+          schema: { type: string }
+        - name: granularity
+          in: query
+          schema: { type: string, default: day }
+      responses:
+        '200':
+          description: Historical trends
+
+  /air-quality/predicted:
+    get:
+      tags: [Air Quality]
+      summary: Predicted AQI for date range
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: lat
+          in: query
+          schema: { type: number }
+        - name: lon
+          in: query
+          schema: { type: number }
+        - name: placeId
+          in: query
+          schema: { type: string }
+        - name: startDate
+          in: query
+          schema: { type: string }
+        - name: endDate
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Predicted AQI
+
+  /air-quality/recommendations:
+    get:
+      tags: [Air Quality]
+      summary: Health recommendations
+      description: Merges GET /users/me/health-preferences (asthma, pollen, UV flags) into extra `items` when authenticated. Core copy still comes from AQ + LLM/fallback. No separate `userPreferences` query param in V1.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: lat
+          in: query
+          schema: { type: number }
+        - name: lon
+          in: query
+          schema: { type: number }
+        - name: placeId
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Recommendations (LLM-backed when LLM_API_KEY set; cached in Redis)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthRecommendations' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /air-quality/regional-comparison:
+    get:
+      tags: [Air Quality]
+      summary: Regional / peer AQI comparison (Forecast Insights cards)
+      description: Samples a few bearings within `radiusKm`, loads current AQI at offset points via the configured air-quality adapter (e.g. Open-Meteo). Labels from geocoding reverse when available.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: lat
+          in: query
+          schema: { type: number }
+        - name: lon
+          in: query
+          schema: { type: number }
+        - name: placeId
+          in: query
+          schema: { type: string }
+        - name: radiusKm
+          in: query
+          schema: { type: number, default: 25 }
+          description: Max distance for peers (5–100 km clamp server-side)
+        - name: limit
+          in: query
+          schema: { type: integer, default: 3, maximum: 6 }
+      responses:
+        '200':
+          description: Reference location + peer AQIs
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RegionalComparison' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /air-quality/peaks:
+    get:
+      tags: [Air Quality]
+      summary: Peak pollution windows (typical daily bands)
+      description: V1 uses aggregated hourly *forecast* over `windowDays` (max 16); band intensities are relative to max AQI in the sample — not multi-year climatology.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: lat
+          in: query
+          schema: { type: number }
+        - name: lon
+          in: query
+          schema: { type: number }
+        - name: placeId
+          in: query
+          schema: { type: string }
+        - name: windowDays
+          in: query
+          schema: { type: integer, default: 14, maximum: 16 }
+      responses:
+        '200':
+          description: Morning / midday / evening band summaries
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PeakPollutionResponse' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /air-quality/composition:
+    get:
+      tags: [Air Quality]
+      summary: Air composition
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: lat
+          in: query
+          schema: { type: number }
+        - name: lon
+          in: query
+          schema: { type: number }
+        - name: placeId
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Composition (PM2.5, CO2, humidity)
+
+  /trips:
+    get:
+      tags: [Trips]
+      summary: List trips
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [upcoming, draft] }
+        - name: limit
+          in: query
+          schema: { type: integer }
+        - name: offset
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Upcoming or draft trips
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TripsListResponse' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Trips]
+      summary: Create trip
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [destination, startDate, endDate]
+              properties:
+                destination: { type: string }
+                placeId: { type: string }
+                startDate: { type: string, format: date }
+                endDate: { type: string, format: date }
+                transportMode: { type: string, enum: [car, train, plane] }
+                aqiOptimizationEnabled: { type: boolean }
+      responses:
+        '200':
+          description: Created trip
+
+  /trips/drafts:
+    post:
+      tags: [Trips]
+      summary: Create draft trip
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [destination]
+              properties:
+                destination: { type: string }
+                placeId: { type: string }
+                startDate: { type: string }
+                endDate: { type: string }
+                transportMode: { type: string }
+                aqiOptimizationEnabled: { type: boolean }
+      responses:
+        '200':
+          description: Created draft
+
+  /trips/{id}:
+    get:
+      tags: [Trips]
+      summary: Get trip by ID
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Trip details
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TripDetail' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Trips]
+      summary: Update trip
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tripName: { type: string }
+                destination: { type: string }
+                startDate: { type: string }
+                endDate: { type: string }
+                transportMode: { type: string, enum: [air, sea, rail] }
+      responses:
+        '200':
+          description: Updated trip
+    delete:
+      tags: [Trips]
+      summary: Delete trip
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Deleted
+
+  /trips/{id}/confirm:
+    post:
+      tags: [Trips]
+      summary: Confirm draft → upcoming
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Trip confirmed
+
+  /archive/summary:
+    get:
+      tags: [Archive]
+      summary: Archive stats
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Summary stats
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ArchiveSummary' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /archive/journeys:
+    get:
+      tags: [Archive]
+      summary: List past journeys
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer }
+        - name: offset
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Past journeys
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  journeys:
+                    type: array
+                    items: { $ref: '#/components/schemas/ArchiveJourney' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /archive/journeys/{id}:
+    get:
+      tags: [Archive]
+      summary: Get journey detail
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Journey details
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ArchiveJourney' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /archive/preservation:
+    get:
+      tags: [Archive]
+      summary: CO2 avoided / lifetime
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Preservation stats
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ArchivePreservation' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /archive/export-carbon-report:
+    post:
+      tags: [Archive]
+      summary: Export carbon report
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Download URL
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CarbonReportExport' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: Notification inbox
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer }
+        - name: offset
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Notifications list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notifications:
+                    type: array
+                    items: { $ref: '#/components/schemas/NotificationItem' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /content/help:
+    get:
+      tags: [Content]
+      summary: Help & support
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: FAQ / help links
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HelpContent' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /config:
+    get:
+      tags: [Config]
+      summary: App config (public)
+      security: []
+      responses:
+        '200':
+          description: App config (feature flags, min version)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AppConfig' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    BadRequest:
+      description: Bad request (validation error)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Invalid or expired token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: Conflict (e.g. email already registered)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        message: { type: string }
+        statusCode: { type: integer }
+        error: { type: string }
+
+    AuthResponse:
+      type: object
+      required: [accessToken, refreshToken, expiresIn, user]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresIn: { type: integer }
+        user: { $ref: '#/components/schemas/UserBrief' }
+
+    UserBrief:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string }
+        displayName: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        badges: { type: array, items: { type: string } }
+
+    UserProfile:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string }
+        displayName: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        badges: { type: array, items: { type: string } }
+        createdAt: { type: string, format: date-time }
+
+    HealthPreferences:
+      type: object
+      properties:
+        pollen: { type: boolean }
+        asthmaFriendly: { type: boolean }
+        uv: { type: boolean }
+        pm25: { type: boolean }
+        auraInsightEnabled: { type: boolean }
+
+    NotificationSettings:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        criticalAqiAlerts: { type: boolean }
+        pushToken: { type: string, nullable: true }
+
+    CurrentLocation:
+      type: object
+      properties:
+        label: { type: string }
+        placeId: { type: string }
+        lat: { type: number }
+        lon: { type: number }
+        address: { type: string }
+
+    PlaceResult:
+      type: object
+      properties:
+        placeId: { type: string }
+        displayName: { type: string }
+        address: { type: string }
+        lat: { type: number }
+        lon: { type: number }
+        type: { type: string }
+        bounds:
+          type: object
+          properties:
+            north: { type: number }
+            south: { type: number }
+            east: { type: number }
+            west: { type: number }
+
+    SavedLocation:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        address: { type: string }
+        label: { type: string }
+        icon: { type: string }
+        aqi: { type: integer }
+        aqiStatus: { type: string }
+        isPrimary: { type: boolean }
+
+    SavedLocationsList:
+      type: object
+      properties:
+        locations:
+          type: array
+          items: { $ref: '#/components/schemas/SavedLocation' }
+        cleanestToday:
+          type: object
+          nullable: true
+          properties:
+            locationId: { type: string }
+            title: { type: string }
+            message: { type: string }
+        activeZonesCount: { type: integer }
+
+    SavedLocationDetail:
+      allOf:
+        - { $ref: '#/components/schemas/SavedLocation' }
+        - type: object
+          properties:
+            lat: { type: number }
+            lon: { type: number }
+            airComposition: { type: object }
+            insightTiles: { type: array }
+            forecast24h: { type: array }
+
+    AirQualityMetric:
+      type: object
+      properties:
+        value: { type: number }
+        unit: { type: string }
+
+    RegisterOtpSent:
+      type: object
+      properties:
+        message: { type: string }
+        expiresInSeconds: { type: integer }
+
+    WeatherSnapshot:
+      type: object
+      nullable: true
+      properties:
+        temperature: { $ref: '#/components/schemas/AirQualityMetric' }
+        humidity: { $ref: '#/components/schemas/AirQualityMetric' }
+        windSpeed: { $ref: '#/components/schemas/AirQualityMetric' }
+        windDirectionDegrees: { $ref: '#/components/schemas/AirQualityMetric' }
+        fetchedAt: { type: string, format: date-time }
+
+    AirInsights:
+      type: object
+      properties:
+        summary: { type: string }
+        tips:
+          type: array
+          items: { type: string }
+        source:
+          type: string
+          enum: [llm, cache, fallback, aura_off]
+          description: llm / cache / fallback as usual; aura_off = user disabled Aura in health prefs (no LLM or LLM cache read)
+
+    AirQualityCurrent:
+      type: object
+      properties:
+        aqi: { type: integer }
+        aqiLevel: { type: string }
+        narrative: { type: string }
+        metrics:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/AirQualityMetric' }
+        weather: { $ref: '#/components/schemas/WeatherSnapshot' }
+        insights: { $ref: '#/components/schemas/AirInsights' }
+        updatedAt: { type: string, format: date-time }
+
+    HealthRecommendations:
+      type: object
+      properties:
+        title: { type: string }
+        body: { type: string }
+        imageUrl: { type: string }
+        insightsSource:
+          type: string
+          enum: [llm, cache, fallback, aura_off]
+        personalization:
+          type: object
+          properties:
+            applied: { type: boolean, description: true when at least one extra item was added from health prefs }
+            source: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              icon: { type: string }
+              title: { type: string }
+              description: { type: string }
+
+    RegionalAQISpot:
+      type: object
+      properties:
+        label: { type: string }
+        aqi: { type: integer }
+        aqiLevel: { type: string }
+
+    RegionalComparison:
+      type: object
+      properties:
+        reference: { $ref: '#/components/schemas/RegionalAQISpot' }
+        peers:
+          type: array
+          items:
+            allOf:
+              - { $ref: '#/components/schemas/RegionalAQISpot' }
+              - type: object
+                required: [distanceKm]
+                properties:
+                  distanceKm: { type: number }
+        radiusKm: { type: number }
+
+    PeakWindow:
+      type: object
+      properties:
+        id: { type: string }
+        label: { type: string }
+        typicalLocalTime: { type: string }
+        relativeIntensity: { type: number, description: '0–1 vs max AQI in sampled forecast' }
+        note: { type: string }
+
+    PeakPollutionResponse:
+      type: object
+      properties:
+        windows:
+          type: array
+          items: { $ref: '#/components/schemas/PeakWindow' }
+        windowDays: { type: integer }
+        methodology: { type: string }
+
+    AirQualityHourlySlots:
+      type: object
+      properties:
+        slots:
+          type: array
+          items:
+            type: object
+            properties:
+              time: { type: string }
+              label: { type: string }
+              aqi: { type: integer }
+              barHeights: { type: array, items: { type: number } }
+              useTertiary: { type: boolean }
+
+    AirQualityDailyDays:
+      type: object
+      properties:
+        days:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string }
+              label: { type: string }
+              aqi: { type: integer }
+              aqiLevel: { type: string }
+              progressValue: { type: number }
+
+    TripListItem:
+      type: object
+      properties:
+        id: { type: string }
+        tripName: { type: string }
+        destination: { type: string }
+        placeId: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
+        startDate: { type: string }
+        endDate: { type: string }
+        dates: { type: string }
+        aqi: { type: integer }
+        aqiLevel: { type: string }
+        temperature: { type: integer }
+        temperatureUnit: { type: string }
+        weatherCondition: { type: string }
+
+    TripDetail:
+      allOf:
+        - { $ref: '#/components/schemas/TripListItem' }
+        - type: object
+          properties:
+            mapViewport: { type: object }
+            weather: { type: object }
+            forecastDays: { type: array }
+            healthGuidance: { type: array }
+
+    TripsListResponse:
+      type: object
+      properties:
+        upcoming:
+          type: array
+          items: { $ref: '#/components/schemas/TripListItem' }
+        drafts:
+          type: array
+          items: { type: object }
+        total: { type: integer }
+
+    ArchiveSummary:
+      type: object
+      properties:
+        totalDistanceKm: { type: integer }
+        avgAqiExposure: { type: integer }
+        avgAqiLabel: { type: string }
+        ecoGrade: { type: string }
+        ecoPercentile: { type: string }
+
+    ArchiveJourney:
+      type: object
+      properties:
+        id: { type: string }
+        tripTitle: { type: string }
+        location: { type: string }
+        dates: { type: string }
+        aqi: { type: integer }
+        ecoScore: { type: integer }
+        imageUrl: { type: string }
+        aqiColor: { type: string }
+
+    ArchivePreservation:
+      type: object
+      properties:
+        co2AvoidedKg: { type: integer }
+        message: { type: string }
+
+    CarbonReportExport:
+      type: object
+      properties:
+        downloadUrl: { type: string }
+        expiresAt: { type: string, format: date-time }
+
+    NotificationItem:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string }
+        title: { type: string }
+        body: { type: string }
+        read: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    HelpContent:
+      type: object
+      properties:
+        faqUrl: { type: string }
+        conciergeUrl: { type: string }
+        items: { type: array }
+
+    AppConfig:
+      type: object
+      properties:
+        minAppVersion: { type: string }
+        features:
+          type: object
+          properties:
+            tripPlanning: { type: boolean }
+            carbonExport: { type: boolean }
+
+security:
+  - bearerAuth: []

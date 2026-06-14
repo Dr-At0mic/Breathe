@@ -1,0 +1,259 @@
+{
+  "model_version": "student-29city-v1",
+  "created_utc": "2026-06-14T12:19:52.604346Z",
+  "framework": "onnxruntime",
+  "input": {
+    "name": "input_window",
+    "shape": [
+      1,
+      29,
+      48,
+      14
+    ],
+    "dtype": "float32",
+    "layout": "(batch, city, window, feature)",
+    "normalized": true
+  },
+  "output": {
+    "name": "pollutant_forecast",
+    "shape": [
+      1,
+      29,
+      3
+    ],
+    "dtype": "float32",
+    "layout": "(batch, city, pollutant)",
+    "normalized": true
+  },
+  "window_size": 48,
+  "num_cities": 29,
+  "num_features": 14,
+  "cities": [
+    "Agartala",
+    "Ahmedabad",
+    "Aizawl",
+    "Bengaluru",
+    "Bhopal",
+    "Bhubaneswar",
+    "Chandigarh",
+    "Chennai",
+    "Dehradun",
+    "Delhi",
+    "Gangtok",
+    "Gurugram",
+    "Guwahati",
+    "Hyderabad",
+    "Imphal",
+    "Itanagar",
+    "Jaipur",
+    "Kohima",
+    "Kolkata",
+    "Lucknow",
+    "Mumbai",
+    "Panaji",
+    "Patna",
+    "Raipur",
+    "Ranchi",
+    "Shillong",
+    "Shimla",
+    "Thiruvananthapuram",
+    "Visakhapatnam"
+  ],
+  "city_coords": [
+    {
+      "name": "Agartala",
+      "lat": 23.8315,
+      "lon": 91.2868
+    },
+    {
+      "name": "Ahmedabad",
+      "lat": 23.0225,
+      "lon": 72.5714
+    },
+    {
+      "name": "Aizawl",
+      "lat": 23.7271,
+      "lon": 92.7176
+    },
+    {
+      "name": "Bengaluru",
+      "lat": 12.9716,
+      "lon": 77.5946
+    },
+    {
+      "name": "Bhopal",
+      "lat": 23.2599,
+      "lon": 77.4126
+    },
+    {
+      "name": "Bhubaneswar",
+      "lat": 20.2961,
+      "lon": 85.8245
+    },
+    {
+      "name": "Chandigarh",
+      "lat": 30.7333,
+      "lon": 76.7794
+    },
+    {
+      "name": "Chennai",
+      "lat": 13.0827,
+      "lon": 80.2707
+    },
+    {
+      "name": "Dehradun",
+      "lat": 30.3165,
+      "lon": 78.0322
+    },
+    {
+      "name": "Delhi",
+      "lat": 28.6139,
+      "lon": 77.209
+    },
+    {
+      "name": "Gangtok",
+      "lat": 27.3389,
+      "lon": 88.6065
+    },
+    {
+      "name": "Gurugram",
+      "lat": 28.4595,
+      "lon": 77.0266
+    },
+    {
+      "name": "Guwahati",
+      "lat": 26.1445,
+      "lon": 91.7362
+    },
+    {
+      "name": "Hyderabad",
+      "lat": 17.385,
+      "lon": 78.4867
+    },
+    {
+      "name": "Imphal",
+      "lat": 24.817,
+      "lon": 93.9368
+    },
+    {
+      "name": "Itanagar",
+      "lat": 27.0844,
+      "lon": 93.6053
+    },
+    {
+      "name": "Jaipur",
+      "lat": 26.9124,
+      "lon": 75.7873
+    },
+    {
+      "name": "Kohima",
+      "lat": 25.6751,
+      "lon": 94.1086
+    },
+    {
+      "name": "Kolkata",
+      "lat": 22.5726,
+      "lon": 88.3639
+    },
+    {
+      "name": "Lucknow",
+      "lat": 26.8467,
+      "lon": 80.9462
+    },
+    {
+      "name": "Mumbai",
+      "lat": 19.076,
+      "lon": 72.8777
+    },
+    {
+      "name": "Panaji",
+      "lat": 15.4909,
+      "lon": 73.8278
+    },
+    {
+      "name": "Patna",
+      "lat": 25.5941,
+      "lon": 85.1376
+    },
+    {
+      "name": "Raipur",
+      "lat": 21.2514,
+      "lon": 81.6296
+    },
+    {
+      "name": "Ranchi",
+      "lat": 23.3441,
+      "lon": 85.3096
+    },
+    {
+      "name": "Shillong",
+      "lat": 25.5788,
+      "lon": 91.8933
+    },
+    {
+      "name": "Shimla",
+      "lat": 31.1048,
+      "lon": 77.1734
+    },
+    {
+      "name": "Thiruvananthapuram",
+      "lat": 8.5241,
+      "lon": 76.9366
+    },
+    {
+      "name": "Visakhapatnam",
+      "lat": 17.6868,
+      "lon": 83.2185
+    }
+  ],
+  "feature_cols": [
+    "PM2.5",
+    "PM10",
+    "NO2",
+    "SO2",
+    "CO",
+    "O3",
+    "temperature",
+    "humidity",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "month_sin",
+    "month_cos"
+  ],
+  "base_feature_cols": [
+    "PM2.5",
+    "PM10",
+    "NO2",
+    "SO2",
+    "CO",
+    "O3",
+    "temperature",
+    "humidity"
+  ],
+  "temporal_cols": [
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "month_sin",
+    "month_cos"
+  ],
+  "target_cols": [
+    "PM2.5",
+    "PM10",
+    "NO2"
+  ],
+  "target_indices": [
+    0,
+    1,
+    2
+  ],
+  "normalization": "per-city MinMax (0,1); scaled=(x-min)/(max-min)",
+  "training_time_end": "2024-12-31",
+  "graph": {
+    "distance_threshold_km": 1500,
+    "top_k_neighbors": 3
+  }
+}

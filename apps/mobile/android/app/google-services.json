@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "490961169445",
+    "project_id": "breathe-72699",
+    "storage_bucket": "breathe-72699.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:490961169445:android:35661b9c2cca0d91c463cc",
+        "android_client_info": {
+          "package_name": "com.breathe.user"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6PRGD5lXjzjwH07QtfVWilEpW1_w_M-I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

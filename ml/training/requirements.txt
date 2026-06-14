@@ -1,0 +1,24 @@
+# ── Core deep learning ───────────────────────────────────────
+# Install PyTorch separately using setup.ps1 (needs --index-url)
+# torch>=2.1.0
+
+# ── Scientific stack ─────────────────────────────────────────
+numpy>=1.24.0
+pandas>=2.0.0
+scikit-learn>=1.3.0
+scipy>=1.11.0
+
+# ── Visualisation ────────────────────────────────────────────
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# ── Utilities ────────────────────────────────────────────────
+tqdm>=4.65.0
+pyyaml>=6.0
+joblib>=1.3.0
+tensorboard>=2.14.0
+
+# ── Optional: TFLite export (install separately if needed) ───
+# tensorflow>=2.14.0
+# onnx>=1.15.0
+# onnx2tf>=1.17.0
