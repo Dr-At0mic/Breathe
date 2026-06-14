@@ -24,6 +24,8 @@ ml/training/checkpoints/
 ml/training/logs/
 ml/training/data/cache/
 ml/training/data/processed/
+ml/training/data/vayu_raw.csv
+ml/training/data/*.csv
 ml/training/exports/
 ml/training/.venv/
 
