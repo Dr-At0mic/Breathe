@@ -30,8 +30,7 @@ export class ClientContextMiddleware implements NestMiddleware {
 
     if (
       (Number.isFinite(lat) && Number.isFinite(lon)) ||
-      (label != null && label.length > 0) ||
-      (source != null && source.length > 0)
+      (label != null && label.length > 0)
     ) {
       const ctx = {
         lat: Number.isFinite(lat) ? lat : undefined,

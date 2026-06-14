@@ -4,12 +4,12 @@ import type { AuthResponse, UserBrief } from '../types';
 
 export const authApi = {
   async bootstrap(): Promise<boolean> {
-    if (getUserProfile<UserBrief>()) return true;
     try {
-      const u = await userApi.me();
+      const u = await userApi.me({ skipAuthRedirect: true });
       setUserProfile(u);
       return true;
     } catch {
+      clearSession();
       return false;
     }
   },

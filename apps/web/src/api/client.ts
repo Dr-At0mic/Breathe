@@ -1,6 +1,25 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 
+declare module 'axios' {
+  export interface AxiosRequestConfig {
+    _retry?: boolean;
+    /** When true, 401/403 does not hard-redirect (used during session bootstrap). */
+    _skipAuthRedirect?: boolean;
+  }
+}
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/v1';
+const PUBLIC_AUTH_PATHS = ['/login', '/register', '/forgot-password'];
+
+function isOnPublicAuthPage() {
+  return PUBLIC_AUTH_PATHS.some((p) => window.location.pathname === p || window.location.pathname.startsWith(`${p}/`));
+}
+
+function redirectToLogin() {
+  if (isOnPublicAuthPage()) return;
+  clearSession();
+  window.location.assign('/login');
+}
 const USER_KEY = 'user';
 const store = sessionStorage;
 
@@ -30,7 +49,7 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (geo.lat != null) config.headers['X-Client-Latitude'] = String(geo.lat);
   if (geo.lon != null) config.headers['X-Client-Longitude'] = String(geo.lon);
   if (geo.label) config.headers['X-Client-Location-Label'] = encodeURIComponent(geo.label);
-  config.headers['X-Client-Location-Source'] = geo.source || 'unknown';
+  if (geo.source) config.headers['X-Client-Location-Source'] = geo.source;
   return config;
 });
 
@@ -40,20 +59,23 @@ api.interceptors.response.use(
   (r) => r,
   async (err) => {
     if (err.response?.status === 403) {
-      clearSession();
-      window.location.href = '/login';
+      if (!err.config?._skipAuthRedirect) redirectToLogin();
+      else clearSession();
       return Promise.reject(err);
     }
     const original = err.config;
-    if (err.response?.status === 401 && !original._retry) {
+    if (err.response?.status === 401 && original && !original._retry) {
+      if (original._skipAuthRedirect) {
+        clearSession();
+        return Promise.reject(err);
+      }
       original._retry = true;
       if (!refreshing) {
         refreshing = axios
           .post(`${API_BASE}/auth/refresh`, {}, { withCredentials: true, headers: { 'X-Auth-Mode': 'cookie' } })
           .then(() => true)
           .catch(() => {
-            clearSession();
-            window.location.href = '/login';
+            redirectToLogin();
             return false;
           })
           .finally(() => { refreshing = null; });

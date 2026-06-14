@@ -2,7 +2,9 @@ import { api } from './client';
 import type { ArchiveJourney, ArchiveSummary, HealthPreferences, SavedLocation } from '../types';
 
 export const userApi = {
-  me() { return api.get('/users/me').then((r) => r.data); },
+  me(opts?: { skipAuthRedirect?: boolean }) {
+    return api.get('/users/me', { _skipAuthRedirect: opts?.skipAuthRedirect }).then((r) => r.data);
+  },
   patchProfile(body: { displayName?: string; avatarUrl?: string }) {
     return api.patch('/users/me', body).then((r) => r.data);
   },

@@ -15,8 +15,8 @@ interface AuthCtx {
 const Ctx = createContext<AuthCtx | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserBrief | null>(authApi.user());
-  const [loggedIn, setLoggedIn] = useState(!!authApi.user());
+  const [user, setUser] = useState<UserBrief | null>(null);
+  const [loggedIn, setLoggedIn] = useState(false);
   const [ready, setReady] = useState(false);
 
   const refreshUser = async () => {

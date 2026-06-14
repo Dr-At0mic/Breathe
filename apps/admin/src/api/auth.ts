@@ -17,7 +17,7 @@ export interface AuthResponse {
 export const authApi = {
   async bootstrap(): Promise<boolean> {
     try {
-      const { data } = await api.get<AdminUser>('/users/me');
+      const { data } = await api.get<AdminUser>('/users/me', { _skipAuthRedirect: true });
       if (data.role !== 'admin') {
         clearSession();
         return false;

@@ -4,10 +4,11 @@ import { airQualityApi } from '../../api/airQuality';
 import { useGeo } from '../../context/GeoProvider';
 
 export default function HomePage() {
-  const { params } = useGeo();
+  const { lat, lon, params } = useGeo();
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['home-bundle', params()],
+    queryKey: ['home-bundle', lat, lon],
     queryFn: () => airQualityApi.homeBundle(params()),
+    enabled: lat != null && lon != null,
     refetchInterval: 300_000,
   });
 
