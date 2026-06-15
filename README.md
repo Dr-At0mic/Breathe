@@ -778,9 +778,6 @@ flowchart LR
 
 ## Security notes
 
-- Set strong `JWT_SECRET` / `JWT_REFRESH_SECRET` before production.
-- Set `ML_API_KEY` on ml-serving and `ML_SERVICE_API_KEY` on the API.
-- Do not commit `.env` or `infrastructure/docker/garage.toml`.
 - See [docs/security-and-pending.md](docs/security-and-pending.md).
 
 ## License
