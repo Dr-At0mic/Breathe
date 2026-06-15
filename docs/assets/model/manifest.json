@@ -1,10 +1,11 @@
 {
-  "generated_at": "2026-06-14T17:29:36.914785+00:00",
+  "generated_at": "2026-06-15T05:05:47.716514+00:00",
   "model_version": "student-29city-v1",
   "assets": [
     "docs/assets/model/architecture.png",
     "docs/assets/model/spatial_graph.png",
     "docs/assets/model/offline_r2.png",
+    "docs/assets/model/offline_metrics.json",
     "docs/assets/model/inference_flow.png",
     "docs/assets/model/live_eval_report.json",
     "docs/assets/model/live_accuracy.png",
@@ -13,11 +14,25 @@
     "docs/assets/model/live_forecast_snapshot.json",
     "docs/assets/model/pm25_map.png"
   ],
+  "offline_metrics": {
+    "held_out_test": {
+      "PM2.5": 0.954,
+      "PM10": 0.911,
+      "NO2": 0.972,
+      "overall": 0.945
+    },
+    "out_of_time_2025": {
+      "PM2.5": 0.912,
+      "PM10": 0.91,
+      "NO2": 0.959,
+      "overall": 0.927
+    }
+  },
   "live_eval_summary": {
-    "evaluated_at": "2026-06-14T22:59:33.655304",
-    "window_end": "2026-06-14T20:00",
-    "predicts_for": "2026-06-14T21:00",
-    "vs_current_overall_r2": 0.9581300514169271,
-    "vs_current_overall_mae": 6.9518692696231525
+    "evaluated_at": "2026-06-15T10:35:44.664184",
+    "window_end": "2026-06-15T08:00",
+    "predicts_for": "2026-06-15T09:00",
+    "vs_current_overall_r2": 0.8763357146727397,
+    "vs_current_overall_mae": 10.291815496587205
   }
 }

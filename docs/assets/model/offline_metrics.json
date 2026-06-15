@@ -1,0 +1,30 @@
+{
+  "model_version": "student-29city-v1",
+  "description": "Offline R\u00b2 on CPCB/vayu training hold-outs (not Open-Meteo).",
+  "training_fit_end": "2024-12-31",
+  "splits": {
+    "held_out_test": {
+      "label": "Chronological 15% test split within train window",
+      "metrics": {
+        "PM2.5": 0.954,
+        "PM10": 0.911,
+        "NO2": 0.972,
+        "overall": 0.945
+      }
+    },
+    "out_of_time_2025": {
+      "label": "2025 rows never used in gradient updates",
+      "metrics": {
+        "PM2.5": 0.912,
+        "PM10": 0.91,
+        "NO2": 0.959,
+        "overall": 0.927
+      }
+    }
+  },
+  "onnx_parity_max_abs_error": 4e-07,
+  "reproduce": [
+    "cd ml/training && inv test-external",
+    "cd ml/training && python scripts/test_model.py"
+  ]
+}

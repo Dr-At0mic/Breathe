@@ -2,6 +2,8 @@
 
 Canonical project documentation lives in this folder.
 
+**Full thesis cross-check:** [../README.md#project-report](../README.md#project-report) (root README — Project report section).
+
 | Doc | Description |
 |-----|-------------|
 | [architecture.md](./architecture.md) | System design — ML, serving, API, clients |

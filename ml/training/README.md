@@ -64,6 +64,17 @@ Serving version: `student-29city-v1` in `services/ml-serving/artifacts/model_met
 - [ML serving README](../../services/ml-serving/README.md) — inference contract
 - [Environment](../../docs/environment.md) — training paths, artifact locations
 
-Regenerate charts and live eval reports: `npm run ml:doc-assets`
+Regenerate charts and live eval reports (committed under `docs/assets/model/`):
+
+```bash
+npm run ml:doc-assets    # from repo root — PNGs + live_eval_report.json + offline_metrics.json
+```
+
+Additional training-only plots (residuals, PDF reports) when CSVs exist:
+
+```bash
+inv test --model student   # → ml/training/logs/plots/
+inv test-external          # → ml/training/logs/eval_reports/
+```
 
 > TFLite INT8 export is not supported for this architecture; deployment uses **ONNX** (server + mobile).

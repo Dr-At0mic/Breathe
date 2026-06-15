@@ -384,6 +384,33 @@ def main() -> None:
     paths.append(plot_architecture())
     paths.append(plot_spatial_graph(predictor))
     paths.append(plot_offline_r2())
+    offline_path = os.path.join(out_dir, "offline_metrics.json")
+    with open(offline_path, "w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "model_version": predictor.model_version,
+                "description": "Offline R² on CPCB/vayu training hold-outs (not Open-Meteo).",
+                "training_fit_end": "2024-12-31",
+                "splits": {
+                    "held_out_test": {
+                        "label": "Chronological 15% test split within train window",
+                        "metrics": OFFLINE_METRICS["held_out_test"],
+                    },
+                    "out_of_time_2025": {
+                        "label": "2025 rows never used in gradient updates",
+                        "metrics": OFFLINE_METRICS["out_of_time_2025"],
+                    },
+                },
+                "onnx_parity_max_abs_error": 4e-7,
+                "reproduce": [
+                    "cd ml/training && inv test-external",
+                    "cd ml/training && python scripts/test_model.py",
+                ],
+            },
+            f,
+            indent=2,
+        )
+    paths.append(offline_path)
     paths.append(plot_data_flow())
 
     print("Running live 2h-lag evaluation (Open-Meteo)…")
@@ -409,7 +436,12 @@ def main() -> None:
     manifest = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "model_version": predictor.model_version,
-        "assets": [os.path.relpath(p, REPO_ROOT).replace("\\", "/") for p in paths if p.endswith((".png", ".json"))],
+        "assets": [
+            os.path.relpath(p, REPO_ROOT).replace("\\", "/")
+            for p in paths
+            if p.endswith((".png", ".json"))
+        ],
+        "offline_metrics": OFFLINE_METRICS,
         "live_eval_summary": {
             "evaluated_at": eval_data["evaluated_at"],
             "window_end": eval_data["window_end"],
