@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "model_version": "9.0-29c-20260612",
+  "framework": "onnxruntime",
+  "onnx_file": "student_air_quality.onnx",
+  "onnx_sha256": "7676f9d2da9a47ceabb7f2c7f569c967bee6b46aa720bbfdaa6a6ccfd030d595",
+  "input_name": "input_window",
+  "output_name": "pollutant_forecast",
+  "input_shape": [
+    1,
+    29,
+    48,
+    14
+  ],
+  "output_shape": [
+    1,
+    29,
+    3
+  ],
+  "num_cities": 29,
+  "window_size": 48,
+  "feature_cols": [
+    "PM2.5",
+    "PM10",
+    "NO2",
+    "SO2",
+    "CO",
+    "O3",
+    "temperature",
+    "humidity",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "month_sin",
+    "month_cos"
+  ],
+  "base_feature_cols": [
+    "PM2.5",
+    "PM10",
+    "NO2",
+    "SO2",
+    "CO",
+    "O3",
+    "temperature",
+    "humidity"
+  ],
+  "temporal_cols": [
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "month_sin",
+    "month_cos"
+  ],
+  "target_cols": [
+    "PM2.5",
+    "PM10",
+    "NO2"
+  ],
+  "target_indices": [
+    0,
+    1,
+    2
+  ],
+  "forecast_steps": 1,
+  "trained_window": {
+    "time_start": "2022-08-05",
+    "time_end": "2024-12-31"
+  },
+  "cities": [
+    {
+      "node_index": 0,
+      "name": "Agartala",
+      "lat": 23.8315,
+      "lon": 91.2868
+    },
+    {
+      "node_index": 1,
+      "name": "Ahmedabad",
+      "lat": 23.0225,
+      "lon": 72.5714
+    },
+    {
+      "node_index": 2,
+      "name": "Aizawl",
+      "lat": 23.7271,
+      "lon": 92.7176
+    },
+    {
+      "node_index": 3,
+      "name": "Bengaluru",
+      "lat": 12.9716,
+      "lon": 77.5946
+    },
+    {
+      "node_index": 4,
+      "name": "Bhopal",
+      "lat": 23.2599,
+      "lon": 77.4126
+    },
+    {
+      "node_index": 5,
+      "name": "Bhubaneswar",
+      "lat": 20.2961,
+      "lon": 85.8245
+    },
+    {
+      "node_index": 6,
+      "name": "Chandigarh",
+      "lat": 30.7333,
+      "lon": 76.7794
+    },
+    {
+      "node_index": 7,
+      "name": "Chennai",
+      "lat": 13.0827,
+      "lon": 80.2707
+    },
+    {
+      "node_index": 8,
+      "name": "Dehradun",
+      "lat": 30.3165,
+      "lon": 78.0322
+    },
+    {
+      "node_index": 9,
+      "name": "Delhi",
+      "lat": 28.6139,
+      "lon": 77.209
+    },
+    {
+      "node_index": 10,
+      "name": "Gangtok",
+      "lat": 27.3389,
+      "lon": 88.6065
+    },
+    {
+      "node_index": 11,
+      "name": "Gurugram",
+      "lat": 28.4595,
+      "lon": 77.0266
+    },
+    {
+      "node_index": 12,
+      "name": "Guwahati",
+      "lat": 26.1445,
+      "lon": 91.7362
+    },
+    {
+      "node_index": 13,
+      "name": "Hyderabad",
+      "lat": 17.385,
+      "lon": 78.4867
+    },
+    {
+      "node_index": 14,
+      "name": "Imphal",
+      "lat": 24.817,
+      "lon": 93.9368
+    },
+    {
+      "node_index": 15,
+      "name": "Itanagar",
+      "lat": 27.0844,
+      "lon": 93.6053
+    },
+    {
+      "node_index": 16,
+      "name": "Jaipur",
+      "lat": 26.9124,
+      "lon": 75.7873
+    },
+    {
+      "node_index": 17,
+      "name": "Kohima",
+      "lat": 25.6751,
+      "lon": 94.1086
+    },
+    {
+      "node_index": 18,
+      "name": "Kolkata",
+      "lat": 22.5726,
+      "lon": 88.3639
+    },
+    {
+      "node_index": 19,
+      "name": "Lucknow",
+      "lat": 26.8467,
+      "lon": 80.9462
+    },
+    {
+      "node_index": 20,
+      "name": "Mumbai",
+      "lat": 19.076,
+      "lon": 72.8777
+    },
+    {
+      "node_index": 21,
+      "name": "Panaji",
+      "lat": 15.4909,
+      "lon": 73.8278
+    },
+    {
+      "node_index": 22,
+      "name": "Patna",
+      "lat": 25.5941,
+      "lon": 85.1376
+    },
+    {
+      "node_index": 23,
+      "name": "Raipur",
+      "lat": 21.2514,
+      "lon": 81.6296
+    },
+    {
+      "node_index": 24,
+      "name": "Ranchi",
+      "lat": 23.3441,
+      "lon": 85.3096
+    },
+    {
+      "node_index": 25,
+      "name": "Shillong",
+      "lat": 25.5788,
+      "lon": 91.8933
+    },
+    {
+      "node_index": 26,
+      "name": "Shimla",
+      "lat": 31.1048,
+      "lon": 77.1734
+    },
+    {
+      "node_index": 27,
+      "name": "Thiruvananthapuram",
+      "lat": 8.5241,
+      "lon": 76.9366
+    },
+    {
+      "node_index": 28,
+      "name": "Visakhapatnam",
+      "lat": 17.6868,
+      "lon": 83.2185
+    }
+  ],
+  "generated_at": "2026-06-12T09:10:09",
+  "source_cache": "preprocessed_c195ec7d.pkl"
+}

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Add New Location - Breathe</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "surface-container-highest": "#dce4e6",
+                "primary-fixed-dim": "#90e28a",
+                "tertiary-fixed": "#cde6f4",
+                "tertiary-dim": "#3f5661",
+                "error-container": "#fa746f",
+                "inverse-primary": "#9df197",
+                "secondary-fixed-dim": "#b2d8ff",
+                "surface-container-low": "#f0f4f6",
+                "primary-dim": "#096119",
+                "on-surface-variant": "#596063",
+                "outline-variant": "#acb3b6",
+                "inverse-on-surface": "#9a9d9e",
+                "on-primary-fixed": "#00460e",
+                "primary": "#1c6d25",
+                "surface-bright": "#f8fafb",
+                "tertiary": "#4b626e",
+                "surface-dim": "#d4dbde",
+                "secondary-dim": "#005788",
+                "background": "#f8fafb",
+                "surface-container-high": "#e3e9eb",
+                "surface-container": "#eaeff0",
+                "on-tertiary": "#f2faff",
+                "secondary-container": "#cee5ff",
+                "on-secondary-fixed-variant": "#006096",
+                "on-secondary": "#f6f9ff",
+                "surface": "#f8fafb",
+                "tertiary-container": "#cde6f4",
+                "outline": "#747c7e",
+                "on-error": "#fff7f6",
+                "inverse-surface": "#0b0f10",
+                "secondary-fixed": "#cee5ff",
+                "on-primary-container": "#005c15",
+                "surface-variant": "#dce4e6",
+                "on-surface": "#2c3436",
+                "surface-tint": "#1c6d25",
+                "on-tertiary-container": "#3e5560",
+                "secondary": "#00649b",
+                "surface-container-lowest": "#ffffff",
+                "primary-fixed": "#9df197",
+                "on-primary-fixed-variant": "#12661e",
+                "on-primary": "#eaffe2",
+                "on-tertiary-fixed": "#2b424d",
+                "on-secondary-container": "#005686",
+                "error-dim": "#67040d",
+                "on-tertiary-fixed-variant": "#475f6a",
+                "error": "#a83836",
+                "on-secondary-fixed": "#00436a",
+                "on-background": "#2c3436",
+                "tertiary-fixed-dim": "#bfd8e5",
+                "on-error-container": "#6e0a12",
+                "primary-container": "#9df197"
+              },
+              fontFamily: {
+                "headline": ["Manrope"],
+                "body": ["Inter"],
+                "label": ["Inter"]
+              },
+              borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-[#f8fafb]/60 backdrop-blur-xl shadow-[0px_20px_40px_rgba(44,52,54,0.06)] flex items-center justify-between px-6 py-4">
+<div class="flex items-center gap-4">
+<button class="text-green-800 hover:opacity-80 transition-opacity active:scale-95 duration-200">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="font-headline font-bold text-lg tracking-tight text-green-800">Add New Location</h1>
+</div>
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container">
+<img alt="User profile" data-alt="Close up portrait of a smiling person" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCL8aK89vkuCd0jD3bvzlgftjzKt8B38WxLDc78VWw1WrGB4LVegLWRfJfW39C9KMarEV74zXVEbPGyU0Hk2O8eTEAgt-gprrizFZQPaPLBLpNJFPgYvSal7UbvjsWnT9DqQ9lHjxaTQ2Bevp8tK5aLPzvei8IcoF8oELpPi_Ye89YnaDdBlcf31Z5iKqHpfMIqNzqUCIragzqYC-FCaf9UakZqdEvPZ_C47XujrvFM5X5PYeRKK7mvi1D6IG2GedVX1kkaGNo_Itg"/>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-24 pb-12 px-6 max-w-2xl mx-auto w-full">
+<div class="flex flex-col gap-8">
+<!-- Hero Header Section -->
+<section class="space-y-2">
+<span class="text-on-surface-variant font-label text-[11px] font-semibold uppercase tracking-wider">Atmospheric Monitoring</span>
+<h2 class="text-display-md text-3xl font-extrabold text-on-surface tracking-tight">Expand your horizon.</h2>
+<p class="text-on-surface-variant text-sm leading-relaxed max-w-md">Track air quality across your most frequent destinations to ensure every breath you take is clean.</p>
+</section>
+<!-- Search & Custom Name Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Search Input Card -->
+<div class="bg-surface-container-lowest p-6 rounded-xl flex flex-col gap-4 shadow-sm">
+<label class="text-on-surface-variant font-label text-[10px] font-bold uppercase tracking-[0.15em]">City or Address</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-0 top-1/2 -translate-y-1/2 text-primary">location_on</span>
+<input class="w-full bg-transparent border-none border-b-2 border-surface-container-highest focus:ring-0 focus:border-primary pl-8 py-2 text-on-surface font-medium placeholder:text-outline-variant/50 transition-colors" placeholder="e.g. New York, NY" type="text"/>
+</div>
+</div>
+<!-- Custom Name Card -->
+<div class="bg-surface-container-lowest p-6 rounded-xl flex flex-col gap-4 shadow-sm">
+<label class="text-on-surface-variant font-label text-[10px] font-bold uppercase tracking-[0.15em]">Label as</label>
+<div class="flex flex-wrap gap-2">
+<button class="px-4 py-1.5 rounded-full bg-primary-container text-on-primary-container text-xs font-semibold hover:opacity-80 transition-opacity active:scale-95">Home</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-semibold hover:opacity-80 transition-opacity active:scale-95">Work</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-semibold hover:opacity-80 transition-opacity active:scale-95">Gym</button>
+</div>
+<input class="w-full bg-transparent border-none border-b-2 border-surface-container-highest focus:ring-0 focus:border-primary py-1 text-sm text-on-surface font-medium placeholder:text-outline-variant/50" placeholder="Custom label..." type="text"/>
+</div>
+</div>
+<!-- Map Preview Section -->
+<section class="bg-surface-container-low rounded-2xl overflow-hidden relative min-h-[320px] group">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="Top down aerial view of a clean city map" data-location="New York, NY" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDmoL1IvzBaTtQ4GgT5Ukz8oA7mbN6uGKd7gZ06f074KsrTvfQauTevKZhLw6oSWayCc11Vs5gdS6pFT3eV0P5-9KUKUzqaG_rbwin9SwuqLgzIXtvP6YRxsnx2HlRFB2HCLREXCQ3-Kt3kBfyKQrl_l-QeIxKRsVVOZDTn26-2jPAqmHi91IQ-y_3XF6PHy51YK_iNMH2Bul8faD24ZkX5fIzZEqAat4jPjrA7gEfez3XtFAmuG1HBalHbJBUAueD9YXhayIoFs6g')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+<!-- Floating Map Controls -->
+<div class="absolute top-4 right-4 flex flex-col gap-2">
+<button class="w-10 h-10 bg-white/60 backdrop-blur-md rounded-xl flex items-center justify-center text-primary shadow-lg active:scale-90 transition-transform">
+<span class="material-symbols-outlined">add</span>
+</button>
+<button class="w-10 h-10 bg-white/60 backdrop-blur-md rounded-xl flex items-center justify-center text-primary shadow-lg active:scale-90 transition-transform">
+<span class="material-symbols-outlined">remove</span>
+</button>
+</div>
+<!-- Map Center Indicator -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="relative">
+<div class="absolute -inset-4 bg-primary/20 rounded-full animate-pulse"></div>
+<span class="material-symbols-outlined text-primary text-4xl drop-shadow-md" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</div>
+</div>
+<!-- Location Preview Badge -->
+<div class="absolute bottom-6 left-6 right-6">
+<div class="bg-white/80 backdrop-blur-xl p-4 rounded-xl flex items-center justify-between shadow-xl">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">verified_user</span>
+</div>
+<div>
+<p class="text-xs font-label font-bold text-on-surface-variant uppercase tracking-tighter">Selected Area</p>
+<p class="text-sm font-headline font-bold text-on-surface">Manhattan, New York</p>
+</div>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 bg-primary rounded-full">
+<div class="w-1.5 h-1.5 bg-white rounded-full"></div>
+<span class="text-[10px] font-bold text-white uppercase tracking-widest">Live AQI: 32</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Action Area -->
+<footer class="flex flex-col gap-4">
+<button class="w-full bg-gradient-to-br from-primary to-primary-dim text-on-primary py-4 rounded-xl font-headline font-bold text-lg shadow-lg shadow-primary/20 active:scale-95 transition-all">
+                    Save Location
+                </button>
+<button class="w-full text-on-surface-variant font-label text-sm font-semibold py-2 hover:text-primary transition-colors">
+                    Discard Changes
+                </button>
+</footer>
+</div>
+</main>
+<!-- Suppressing BottomNavBar as per "Focused Journey" rule (Task-focused page) -->
+<!-- The navigation is hidden to prioritize the location configuration canvas -->
+</body></html>

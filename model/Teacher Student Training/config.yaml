@@ -1,0 +1,194 @@
+# ============================================================
+# Air Quality Intelligence System - Phase 1 Configuration
+# ============================================================
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  cache_dir: "data/cache"
+  window_size: 48 # W = 48 timesteps (2 full diurnal cycles)
+  forecast_horizons: [24, 48, 72, 96, 120, 144] # 1 to 6 days (hours)
+  target_pollutants: ["PM2.5", "PM10", "NO2"]
+  outlier_z_threshold: 3.5 # Z-score threshold for outlier detection
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  # Phase 9.0: national-coverage dataset (vayu-raw, 29 cities, 2022-08 → 2025-11).
+  # Training uses time_start → time_end; 2025 is held out for out-of-time eval
+  # (see evaluation.post_training_slice_start below).
+  time_start: "2022-08-05"
+  time_end: "2024-12-31"
+  cities:
+    - name: "Agartala"
+      lat: 23.8315
+      lon: 91.2868
+    - name: "Ahmedabad"
+      lat: 23.0225
+      lon: 72.5714
+    - name: "Aizawl"
+      lat: 23.7271
+      lon: 92.7176
+    - name: "Bengaluru"
+      lat: 12.9716
+      lon: 77.5946
+    - name: "Bhopal"
+      lat: 23.2599
+      lon: 77.4126
+    - name: "Bhubaneswar"
+      lat: 20.2961
+      lon: 85.8245
+    - name: "Chandigarh"
+      lat: 30.7333
+      lon: 76.7794
+    - name: "Chennai"
+      lat: 13.0827
+      lon: 80.2707
+    - name: "Dehradun"
+      lat: 30.3165
+      lon: 78.0322
+    - name: "Delhi"
+      lat: 28.6139
+      lon: 77.2090
+    - name: "Gangtok"
+      lat: 27.3389
+      lon: 88.6065
+    - name: "Gurugram"
+      lat: 28.4595
+      lon: 77.0266
+    - name: "Guwahati"
+      lat: 26.1445
+      lon: 91.7362
+    - name: "Hyderabad"
+      lat: 17.3850
+      lon: 78.4867
+    - name: "Imphal"
+      lat: 24.8170
+      lon: 93.9368
+    - name: "Itanagar"
+      lat: 27.0844
+      lon: 93.6053
+    - name: "Jaipur"
+      lat: 26.9124
+      lon: 75.7873
+    - name: "Kohima"
+      lat: 25.6751
+      lon: 94.1086
+    - name: "Kolkata"
+      lat: 22.5726
+      lon: 88.3639
+    - name: "Lucknow"
+      lat: 26.8467
+      lon: 80.9462
+    - name: "Mumbai"
+      lat: 19.0760
+      lon: 72.8777
+    - name: "Panaji"
+      lat: 15.4909
+      lon: 73.8278
+    - name: "Patna"
+      lat: 25.5941
+      lon: 85.1376
+    - name: "Raipur"
+      lat: 21.2514
+      lon: 81.6296
+    - name: "Ranchi"
+      lat: 23.3441
+      lon: 85.3096
+    - name: "Shillong"
+      lat: 25.5788
+      lon: 91.8933
+    - name: "Shimla"
+      lat: 31.1048
+      lon: 77.1734
+    - name: "Thiruvananthapuram"
+      lat: 8.5241
+      lon: 76.9366
+    - name: "Visakhapatnam"
+      lat: 17.6868
+      lon: 83.2185
+
+graph:
+  distance_threshold_km: 1500
+  top_k_neighbors: 3
+  self_loops: true
+
+teacher_model:
+  # Scaled up for RTX 5070 Ti (16 GB) — the prior teacher (~2.5M) heavily
+  # under-used the GPU. Student stays compact via KD, so deployment is unaffected.
+  gcn_in_channels: 14 # 8 sensor + 6 temporal features
+  gcn_hidden_channels: 192
+  gcn_out_channels: 96
+  gcn_num_layers: 2
+  gcn_dropout: 0.2
+
+  transformer_d_model: 192
+  transformer_nhead: 8
+  transformer_num_layers: 4
+  transformer_dim_feedforward: 768
+  transformer_dropout: 0.15
+
+  gru_hidden_size: 320
+  gru_num_layers: 2
+  gru_dropout: 0.2
+
+  output_dim: 3 # PM2.5, PM10, NO2
+  forecast_steps: 1
+
+student_model:
+  gcn_hidden_channels: 32
+  gcn_out_channels: 32
+  gcn_num_layers: 2
+
+  transformer_d_model: 64
+  transformer_nhead: 4
+  transformer_num_layers: 2
+  transformer_dim_feedforward: 192
+  transformer_dropout: 0.15
+
+  gru_hidden_size: 96
+  gru_num_layers: 2
+  gru_dropout: 0.15
+
+  output_dim: 3
+
+training:
+  seed: 42
+  batch_size: 96           # ~10 min/epoch on 5070 Ti @ 9.3 GB (safe VRAM headroom)
+  amp: true                # bf16 autocast on CUDA (Blackwell-friendly, no GradScaler)
+  eval_subset_batches: 40  # per-epoch R² logging uses a subset (val-loss selection stays full)
+  epochs: 100
+  learning_rate: 1.0e-3    # stable value; 2e-3 caused teacher divergence/collapse ~epoch 26
+  weight_decay: 1.0e-4
+  gradient_clip: 1.0
+  patience: 15
+  scheduler: "cosine"
+  scheduler_t_max: 100
+  warmup_epochs: 5
+
+knowledge_distillation:
+  temperature: 2.0
+  alpha: 0.5
+  beta: 0.5
+  rep_weight: 0.3
+  kd_epochs: 120
+  kd_lr: 3.0e-4
+
+quantization:
+  method: "int8_ptq"
+  calibration_samples: 200
+
+# Post-training / out-of-time eval: rows from raw CSVs with timestamp >=
+# post_training_slice_start (default 2021-01-01). The training loader only uses
+# data through data.time_end (2020-12-31), so this period is never used in fitting.
+evaluation:
+  post_training_slice_start: "2025-01-01"
+  post_training_slice_end: null  # null = use latest hour available in each CSV
+
+output:
+  checkpoints_dir: "checkpoints"
+  logs_dir: "logs"
+  exports_dir: "exports"
+  teacher_ckpt: "checkpoints/teacher_best.pt"
+  student_ckpt: "checkpoints/student_best.pt"
+  tflite_path: "exports/student_air_quality.tflite"
+  onnx_path: "exports/student_air_quality.onnx"

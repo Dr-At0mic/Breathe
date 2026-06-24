@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Breathe - Trip Log: Kyoto</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed-variant": "#006096",
+              "background": "#f8fafb",
+              "primary-dim": "#096119",
+              "surface-tint": "#1c6d25",
+              "outline": "#747c7e",
+              "on-primary-fixed-variant": "#12661e",
+              "surface-container-low": "#f0f4f6",
+              "on-tertiary-container": "#3e5560",
+              "inverse-on-surface": "#9a9d9e",
+              "error": "#a83836",
+              "on-tertiary": "#f2faff",
+              "primary": "#1c6d25",
+              "tertiary-fixed-dim": "#bfd8e5",
+              "secondary-container": "#cee5ff",
+              "tertiary-fixed": "#cde6f4",
+              "primary-fixed": "#9df197",
+              "on-surface-variant": "#596063",
+              "inverse-surface": "#0b0f10",
+              "error-dim": "#67040d",
+              "on-error": "#fff7f6",
+              "surface-dim": "#d4dbde",
+              "on-primary-fixed": "#00460e",
+              "tertiary-dim": "#3f5661",
+              "on-secondary": "#f6f9ff",
+              "on-tertiary-fixed-variant": "#475f6a",
+              "secondary-dim": "#005788",
+              "error-container": "#fa746f",
+              "on-background": "#2c3436",
+              "surface-container-lowest": "#ffffff",
+              "primary-fixed-dim": "#90e28a",
+              "on-tertiary-fixed": "#2b424d",
+              "on-primary-container": "#005c15",
+              "surface-container-high": "#e3e9eb",
+              "surface": "#f8fafb",
+              "secondary-fixed": "#cee5ff",
+              "surface-container-highest": "#dce4e6",
+              "secondary": "#00649b",
+              "on-error-container": "#6e0a12",
+              "on-surface": "#2c3436",
+              "on-secondary-container": "#005686",
+              "tertiary": "#4b626e",
+              "secondary-fixed-dim": "#b2d8ff",
+              "surface-container": "#eaeff0",
+              "tertiary-container": "#cde6f4",
+              "surface-bright": "#f8fafb",
+              "inverse-primary": "#9df197",
+              "primary-container": "#9df197",
+              "on-secondary-fixed": "#00436a",
+              "outline-variant": "#acb3b6",
+              "surface-variant": "#dce4e6",
+              "on-primary": "#eaffe2"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafb;
+            color: #2c3436;
+        }
+        h1, h2, h3 {
+            font-family: 'Manrope', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(24px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-[#f8fafb]/60 backdrop-blur-xl flex items-center justify-between px-6 h-16 w-full">
+<div class="flex items-center gap-4">
+<button class="flex items-center justify-center p-2 rounded-full hover:bg-emerald-50 transition-colors active:scale-95 duration-200">
+<span class="material-symbols-outlined text-emerald-800" data-icon="arrow_back">arrow_back</span>
+</button>
+<span class="text-emerald-900 font-extrabold tracking-tighter text-2xl font-headline">Breathe</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-on-surface-variant font-label text-sm font-semibold uppercase tracking-wider">Kyoto Journey</span>
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-fixed">
+<img alt="User avatar" data-alt="Close up portrait of a smiling person" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDb93ut3l133d2OINxzy5yF0OHYgGGOWhHFHnHDFMzi4PuX4sZqRnEw4mbeMqeAxfuEtksYGKxxQk7Lak6s4EmaTuiIuTpNCp0xxuZZ0SGiv4TLduU7xjZL8pW_FsoWga0TsaeUwRZkVeSpLvXKMDqYWzcSftn7h0j79PVnnq7rpaKLVHTFC8RVwwX1GJFctnhx6yixcRds0oyCFKLY2cNbbBQ0UK1gw5VXiOnk6FLUdey49s_MgN-TslOCGN--mNKnjVfCa4y8dhk"/>
+</div>
+</div>
+</header>
+<main class="pt-24 pb-32 px-6 max-w-5xl mx-auto space-y-8">
+<!-- Hero Section: Trip Summary -->
+<section class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<div class="md:col-span-8 space-y-2">
+<h1 class="text-display-lg text-5xl font-extrabold tracking-tight text-on-surface font-headline">Zen Garden Expedition</h1>
+<p class="text-on-surface-variant font-medium flex items-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="calendar_today">calendar_today</span>
+                    Nov 12 — Nov 18, 2023 • Kyoto, Japan
+                </p>
+</div>
+<div class="md:col-span-4 flex md:justify-end items-center">
+<div class="bg-primary-container text-on-primary-container px-6 py-3 rounded-xl flex flex-col items-center">
+<span class="text-xs font-bold uppercase tracking-widest font-label opacity-70">Eco Score</span>
+<span class="text-3xl font-black font-headline">94/100</span>
+</div>
+</div>
+</section>
+<!-- Bento Grid: Main Analytics -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Map Card (Asymmetric Span) -->
+<div class="md:col-span-2 rounded-[2rem] overflow-hidden bg-surface-container-low h-96 relative group">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="High angle view of Kyoto city streets with a painted route line" data-location="Kyoto" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRaVhwK-YpTEDA3Dby7txorQo3n3WmKSK4aIh7ZLKI8TL1mEg-4N7elLHD_lWPJRj3GUlkHwFT2WEj2cFcj4rEv15VRhB5FsxtSTH-WVELyXrSN--dqEqFRBE8k0TFoLUUsUlsQxCxRrjlgTy9Yi6KT0HV3xPM1I15mcbZzuImZvPEk9aghw6ixZnylWKHWLUV6HHUKzOag1DOscD8TTMiYs1UZ6wvI3ZQSKj0J8fhDlA0lWWbpcHM5qE1Jg5hIgNplI69ZDHM1hA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+<div class="absolute bottom-6 left-6 text-white">
+<div class="bg-white/20 backdrop-blur-md rounded-full px-4 py-1 flex items-center gap-2 border border-white/30">
+<span class="w-2 h-2 rounded-full bg-primary-fixed animate-pulse"></span>
+<span class="text-sm font-bold font-label">14.2 km Tracked</span>
+</div>
+</div>
+<!-- Interactive Markers -->
+<div class="absolute top-1/4 left-1/3 bg-surface-container-lowest p-2 rounded-full shadow-lg border-2 border-primary">
+<span class="material-symbols-outlined text-primary text-xl" data-icon="shinto_shrine">shrine</span>
+</div>
+</div>
+<!-- AQI Radial Card -->
+<div class="bg-surface-container-lowest p-8 rounded-[2rem] flex flex-col justify-between items-center text-center">
+<span class="text-label-sm font-bold uppercase tracking-widest text-on-surface-variant mb-4">Avg. Air Quality</span>
+<div class="relative w-40 h-40 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-surface-container" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-primary" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-dasharray="440" stroke-dashoffset="110" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-5xl font-black text-on-surface font-headline">12</span>
+<span class="text-xs font-bold text-primary uppercase font-label">Excellent</span>
+</div>
+</div>
+<p class="mt-6 text-on-surface-variant text-sm font-medium">Your respiratory load was 82% lower than usual urban exposure.</p>
+</div>
+<!-- Health Impact Bento -->
+<div class="bg-surface-container-low p-6 rounded-[2rem] space-y-6">
+<h3 class="text-xl font-bold font-headline text-on-surface">Health Impacts</h3>
+<div class="space-y-4">
+<div class="flex items-center justify-between p-4 bg-surface-container-lowest rounded-xl">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary" data-icon="lungs">pulmonology</span>
+<span class="font-semibold text-sm">Deep Lung Capacity</span>
+</div>
+<span class="text-primary font-bold">+4%</span>
+</div>
+<div class="flex items-center justify-between p-4 bg-surface-container-lowest rounded-xl">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary" data-icon="sleep">sleep</span>
+<span class="font-semibold text-sm">Sleep Efficiency</span>
+</div>
+<span class="text-primary font-bold">+12%</span>
+</div>
+<div class="flex items-center justify-between p-4 bg-surface-container-lowest rounded-xl">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary" data-icon="spa">spa</span>
+<span class="font-semibold text-sm">Oxidative Stress</span>
+</div>
+<span class="text-primary font-bold">-18%</span>
+</div>
+</div>
+</div>
+<!-- Detailed Pollutants -->
+<div class="md:col-span-2 bg-surface-container-lowest p-6 rounded-[2rem] space-y-6">
+<div class="flex items-center justify-between">
+<h3 class="text-xl font-bold font-headline">Pollutant Exposure</h3>
+<span class="text-xs font-bold bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full uppercase">Trip Lifetime</span>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="space-y-2">
+<span class="text-xs font-bold text-on-surface-variant font-label">PM2.5</span>
+<div class="h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="w-1/4 h-full bg-primary"></div>
+</div>
+<span class="text-sm font-black">2.1 µg/m³</span>
+</div>
+<div class="space-y-2">
+<span class="text-xs font-bold text-on-surface-variant font-label">NO2</span>
+<div class="h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="w-1/6 h-full bg-primary"></div>
+</div>
+<span class="text-sm font-black">8.4 ppb</span>
+</div>
+<div class="space-y-2">
+<span class="text-xs font-bold text-on-surface-variant font-label">OZONE</span>
+<div class="h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="w-1/3 h-full bg-tertiary"></div>
+</div>
+<span class="text-sm font-black">22 ppb</span>
+</div>
+<div class="space-y-2">
+<span class="text-xs font-bold text-on-surface-variant font-label">SO2</span>
+<div class="h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="w-[10%] h-full bg-primary"></div>
+</div>
+<span class="text-sm font-black">0.2 ppb</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Location Timeline -->
+<section class="space-y-6">
+<h2 class="text-2xl font-bold font-headline px-2">Key Locations &amp; AQI</h2>
+<div class="space-y-4">
+<!-- Location 1 -->
+<div class="bg-surface-container-lowest p-6 rounded-3xl flex items-center justify-between group hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-6">
+<div class="w-16 h-16 rounded-2xl overflow-hidden bg-surface-container-high shrink-0">
+<img class="w-full h-full object-cover" data-alt="Golden Pavilion temple in Kyoto" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrUGxslSWJ8nyD-r5KTMErKpSHMObjs_LATdWnJbdLSp8XTR6agVcdzvAEPGAP0wIuvOZDKZYW2QvGWVR2VGNnOGBEDj5lUJRc5xQIoY_fY4x8AZHu6cOW1a63nxGnVpSHmjEx9Au7ngPWu_61SdblIwa1I-rrQ4Aawyq0lMWI5piBfx_HJD3p3MEOukBhrbL3X6LDJq4HsfDcWLx95tl57XwM3zIsOFxOcWSreUQIqHMpomHWm__4l1z-wCmYmOJghUwuvLLgZgI"/>
+</div>
+<div>
+<h4 class="font-bold text-lg font-headline">Kinkaku-ji (Golden Pavilion)</h4>
+<p class="text-on-surface-variant text-sm">Nov 14, 10:45 AM • Low humidity</p>
+</div>
+</div>
+<div class="text-right flex items-center gap-4">
+<div class="hidden md:block">
+<div class="text-xs font-bold text-on-surface-variant uppercase tracking-tighter">PM2.5</div>
+<div class="font-black text-primary">1.2</div>
+</div>
+<div class="px-4 py-2 bg-primary/10 text-primary rounded-xl font-bold text-sm">AQI 8</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- Location 2 -->
+<div class="bg-surface-container-lowest p-6 rounded-3xl flex items-center justify-between group hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-6">
+<div class="w-16 h-16 rounded-2xl overflow-hidden bg-surface-container-high shrink-0">
+<img class="w-full h-full object-cover" data-alt="Orange Torii gates in a forest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAegmBGJGDz9hhllRIuL_S-V1J4CJ2H-55L9yX-wk2EfPWBGzPeVWXW6p2f68ZK-hI1UWGODDJFJJfuYQr5YfnvsXnIk6I1ughvOdyMXwydTrcIaCwoIOpsDJqcB8ikmzBKEwrzyVsSD_kILXQ1jfKo5nYkj8wjHNQAVomYBoBF-NmQg3RqRDrlAcRwZCwyqGgSvBhGr1Anu8cvWv1eVDBmD_e2ZaaDZwqFzO7raTFOYYe042qErAT3CfWU_2QjuFF-icPho_ALajU"/>
+</div>
+<div>
+<h4 class="font-bold text-lg font-headline">Fushimi Inari Taisha</h4>
+<p class="text-on-surface-variant text-sm">Nov 15, 08:30 AM • High Oxygen</p>
+</div>
+</div>
+<div class="text-right flex items-center gap-4">
+<div class="hidden md:block">
+<div class="text-xs font-bold text-on-surface-variant uppercase tracking-tighter">PM2.5</div>
+<div class="font-black text-primary">0.9</div>
+</div>
+<div class="px-4 py-2 bg-primary/10 text-primary rounded-xl font-bold text-sm">AQI 5</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- Location 3 -->
+<div class="bg-surface-container-lowest p-6 rounded-3xl flex items-center justify-between group hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-6">
+<div class="w-16 h-16 rounded-2xl overflow-hidden bg-surface-container-high shrink-0">
+<img class="w-full h-full object-cover" data-alt="Bamboo grove alleyway" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDiuMlJMB9ANhTlRbUTnFvmNf8KA6ux8Yadv14mQkqWmXpQANQpwhHj1-UATVNTsrfSy6JabFMNCkespzjxovdi0Mxwe_bf8tR-hMF8jpN4WOaJDwxsGYN2MAjW6KjtYDc2MC0_i-OfeQodPmQy_r8yvvm_Ac_eogoO4zhXriFUJ1FkF0ZyKN1RxANGGr89VJUCWrrJk_hrADW4FUeWy1n-JfOkrUM1SYHQlVu0ldAe_8AOG7jdzre_bIng6rcx-wEIy6IeDKx_fWI"/>
+</div>
+<div>
+<h4 class="font-bold text-lg font-headline">Arashiyama Bamboo Grove</h4>
+<p class="text-on-surface-variant text-sm">Nov 17, 04:15 PM • Botanical Aromas</p>
+</div>
+</div>
+<div class="text-right flex items-center gap-4">
+<div class="hidden md:block">
+<div class="text-xs font-bold text-on-surface-variant uppercase tracking-tighter">PM2.5</div>
+<div class="font-black text-primary">1.5</div>
+</div>
+<div class="px-4 py-2 bg-primary/10 text-primary rounded-xl font-bold text-sm">AQI 11</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-white/60 backdrop-blur-2xl z-50 rounded-t-[2rem] shadow-[0_-20px_40px_rgba(0,0,0,0.06)]">
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-4 py-2 hover:text-emerald-600 active:scale-90 transition-transform duration-300 ease-out" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="airway">air</span>
+<span class="font-['Inter'] text-[11px] font-semibold tracking-wider uppercase">Air</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-gradient-to-br from-emerald-700 to-emerald-500 text-white rounded-2xl px-5 py-2 scale-110 active:scale-90 transition-transform duration-300 ease-out" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="route">route</span>
+<span class="font-['Inter'] text-[11px] font-semibold tracking-wider uppercase">Trips</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-4 py-2 hover:text-emerald-600 active:scale-90 transition-transform duration-300 ease-out" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="edit_note">edit_note</span>
+<span class="font-['Inter'] text-[11px] font-semibold tracking-wider uppercase">Drafts</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-4 py-2 hover:text-emerald-600 active:scale-90 transition-transform duration-300 ease-out" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="bookmark">bookmark</span>
+<span class="font-['Inter'] text-[11px] font-semibold tracking-wider uppercase">Saved</span>
+</a>
+</nav>
+</body></html>

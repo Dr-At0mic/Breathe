@@ -1,0 +1,112 @@
+# Full stack + OSRM: from this directory run  npm run docker:up
+# (starts Postgres, Redis, Garage, WebUI; downloads small OS extract if needed; builds & starts OSRM.)
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: breathe-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: breathe-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: breathe
+      POSTGRES_PASSWORD: breathe
+      POSTGRES_DB: breathe
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U breathe -d breathe"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  garage:
+    image: dxflrs/garage:v2.1.0
+    container_name: breathe-garage
+    restart: unless-stopped
+    volumes:
+      - ./docker/garage.toml:/etc/garage.toml:ro
+      - garage_meta:/var/lib/garage/meta
+      - garage_data:/var/lib/garage/data
+    ports:
+      - "3900:3900"
+      - "3901:3901"
+      - "3902:3902"
+      - "3903:3903"
+    environment:
+      RUST_LOG: info
+
+  # Admin UI only — not the S3 API. Use garage:3900 (host 3900) for presigned / GetObject URLs.
+  garage-webui:
+    image: khairul169/garage-webui:latest
+    container_name: breathe-garage-webui
+    restart: unless-stopped
+    volumes:
+      - ./docker/garage.toml:/etc/garage.toml:ro
+    ports:
+      - "3909:3909"
+    environment:
+      S3_REGION: eu-west-2
+      API_BASE_URL: http://garage:3903
+      S3_ENDPOINT_URL: http://garage:3900
+      API_ADMIN_KEY: ef44683be13be4b014b665ffb6180499c4e462cf05351883051eec12013b5720
+    depends_on:
+      garage:
+        condition: service_started
+
+  # ML inference microservice (FastAPI + ONNX Runtime). Serves next-hour
+  # PM2.5/PM10/NO2 forecasts for the trained Indian cities from the distilled
+  # GCN-TransGRU student model. Backend reaches it via ML_SERVICE_URL=http://model-serving:8500
+  model-serving:
+    build:
+      context: ../model-serving
+      dockerfile: Dockerfile
+    image: breathe-model-serving:latest
+    container_name: breathe-model-serving
+    restart: unless-stopped
+    ports:
+      - "8500:8500"
+    environment:
+      LOG_LEVEL: INFO
+      FORECAST_TIMEZONE: Asia/Kolkata
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://localhost:8500/healthz').status==200 else sys.exit(1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # Self-hosted driving directions (OpenStreetMap data). npm run docker:up builds graph from Geofabrik extract.
+  # Default extract (scripts/docker-up.mjs): India — required for Kerala / most IN trips. Liechtenstein only for tiny demos.
+  # Rebuild graph after changing region: remove docker/osrm-data/map.osrm + map.osm.pbf, then npm run docker:up
+  # Backend: OSRM_BASE_URL=http://localhost:5001
+  osrm:
+    image: osrm/osrm-backend:v5.24.0
+    container_name: breathe-osrm
+    restart: unless-stopped
+    profiles:
+      - osrm
+    volumes:
+      - ./docker/osrm-data:/data:ro
+    ports:
+      - "5001:5000"
+    command: osrm-routed --algorithm mld /data/map.osrm
+
+volumes:
+  redis_data:
+  postgres_data:
+  garage_meta:
+  garage_data:

@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug only: allow http:// API (LAN IP or emulator special host). Release uses merge without this file's overrides if you remove it. -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>

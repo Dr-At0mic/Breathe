@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.local
+*.db
+*.sqlite
+data/
+uploads/
+docker/osrm-data/*
+!docker/osrm-data/.gitkeep
+coverage
+.DS_Store
