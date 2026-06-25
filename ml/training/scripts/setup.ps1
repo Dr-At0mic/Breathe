@@ -1,50 +1,98 @@
 # =============================================================
 #  Air Quality Intelligence - Smart Environment Setup
 #
-#  Behaviours:
-#   - .venv already exists      -> skip creation, reuse it
-#   - Package already at latest -> skip
-#   - Package outdated          -> upgrade
-#   - Package not installed     -> install
+#  Installs every package required for: data prep, training,
+#  evaluation, ONNX export, and serving parity checks.
 #
-#  Run from project root:
+#  Run from ml/training:
 #    powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 # =============================================================
 
-$ErrorActionPreference = "SilentlyContinue"
+$ErrorActionPreference = "Stop"
 
-# Resolve project root as parent of scripts\ folder
 $ProjectRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $ProjectRoot
 
 Write-Host ""
 Write-Host "======================================================" -ForegroundColor Cyan
-Write-Host "  AIR QUALITY INTELLIGENCE - Smart Environment Setup" -ForegroundColor Cyan
+Write-Host "  BREATHE ML TRAINING - Environment Setup" -ForegroundColor Cyan
 Write-Host "======================================================" -ForegroundColor Cyan
 Write-Host ""
 
 $VenvPython = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
 $VenvPip    = Join-Path $ProjectRoot ".venv\Scripts\pip.exe"
+$ReqFile    = Join-Path $ProjectRoot "requirements.txt"
+
+function Resolve-PythonLauncher {
+    # Prefer 3.12 / 3.11 for PyTorch wheel compatibility.
+    foreach ($ver in @("3.12", "3.11", "3.13")) {
+        $out = & py -$ver -c "import sys; print(sys.version)" 2>$null
+        if ($LASTEXITCODE -eq 0) {
+            return @{ Flag = "-$ver"; Version = ($out -split "`n")[0] }
+        }
+    }
+    return $null
+}
+
+function Test-TorchImport {
+    param([string]$PythonExe)
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'SilentlyContinue'
+    $out = & $PythonExe -c "import torch; print(torch.__version__)" 2>$null
+    $ok = ($LASTEXITCODE -eq 0) -and ($out -match '\d')
+    $ErrorActionPreference = $prev
+    return $ok
+}
+
+function Invoke-Pip {
+    param(
+        [string[]]$PipArgs,
+        [string]$Label = "pip"
+    )
+    Write-Host "  > python -m pip $($PipArgs -join ' ')" -ForegroundColor DarkGray
+    & $VenvPython -m pip @PipArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "$Label failed (exit $LASTEXITCODE)"
+    }
+}
 
 # ── Step 1: Virtual Environment ───────────────────────────────
-Write-Host "[1/5] Checking virtual environment ..." -ForegroundColor Yellow
+Write-Host "[1/6] Virtual environment ..." -ForegroundColor Yellow
 
+$recreateVenv = $false
 if (Test-Path $VenvPython) {
-    Write-Host "      .venv already exists - skipping creation." -ForegroundColor Green
+    $pyVer = & $VenvPython -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')" 2>$null
+  Write-Host "      .venv exists (Python $pyVer)" -ForegroundColor Green
+    if ($pyVer -eq "3.14" -and -not (Test-TorchImport $VenvPython)) {
+        Write-Host '      Python 3.14 without torch - will recreate venv with 3.12/3.11.' -ForegroundColor Yellow
+        $recreateVenv = $true
+    }
 } else {
-    Write-Host "      .venv not found - creating ..." -ForegroundColor Yellow
-    python -m venv .venv
+    $recreateVenv = $true
+}
+
+if ($recreateVenv) {
+    if (Test-Path (Join-Path $ProjectRoot ".venv")) {
+        Remove-Item -Recurse -Force (Join-Path $ProjectRoot ".venv")
+    }
+    $launcher = Resolve-PythonLauncher
+    if ($launcher) {
+        Write-Host "      Creating .venv with py $($launcher.Flag) ($($launcher.Version)) ..." -ForegroundColor Yellow
+        & py $launcher.Flag -m venv .venv
+    } else {
+        Write-Host "      Creating .venv with default python ..." -ForegroundColor Yellow
+        python -m venv .venv
+    }
     if (-not (Test-Path $VenvPython)) {
         Write-Host "      ERROR: Failed to create .venv." -ForegroundColor Red
-        Write-Host "             Make sure Python is installed and on your PATH." -ForegroundColor Red
         exit 1
     }
     Write-Host "      .venv created." -ForegroundColor Green
 }
 
-# ── Step 2: Kaggle credentials (env vars or existing kaggle.json) ─
+# ── Step 2: Kaggle credentials ────────────────────────────────
 Write-Host ""
-Write-Host "[2/5] Checking Kaggle credentials ..." -ForegroundColor Yellow
+Write-Host '[2/6] Kaggle credentials (optional, for inv data) ...' -ForegroundColor Yellow
 
 $KaggleDir  = Join-Path $env:USERPROFILE ".kaggle"
 $KaggleJson = Join-Path $KaggleDir "kaggle.json"
@@ -58,179 +106,110 @@ if ($envUser -and $envKey) {
     $tokenContent = (@{ username = $envUser; key = $envKey } | ConvertTo-Json -Compress)
     Set-Content -Path $KaggleJson -Value $tokenContent -Encoding UTF8
     icacls $KaggleJson /inheritance:r /grant:r "${env:USERNAME}:F" 2>&1 | Out-Null
-    Write-Host "      Kaggle credentials written from environment variables." -ForegroundColor Green
+    Write-Host "      Credentials written from environment variables." -ForegroundColor Green
 } elseif (Test-Path $KaggleJson) {
-    Write-Host "      kaggle.json found at: $KaggleJson" -ForegroundColor Green
+    Write-Host "      kaggle.json found." -ForegroundColor Green
 } else {
-    Write-Host "      WARNING: No Kaggle credentials configured." -ForegroundColor Yellow
-    Write-Host "      Set KAGGLE_USERNAME + KAGGLE_KEY, or place kaggle.json in:" -ForegroundColor Yellow
-    Write-Host "        $KaggleJson" -ForegroundColor Yellow
-    Write-Host "      Then run:  inv data" -ForegroundColor Yellow
+    Write-Host '      Not configured (OK for inv data-cities; needed for inv data).' -ForegroundColor Yellow
 }
 
-# ── Step 3: Upgrade pip itself ────────────────────────────────
+# ── Step 3: Upgrade pip ───────────────────────────────────────
 Write-Host ""
-Write-Host "[3/5] Ensuring pip is up to date ..." -ForegroundColor Yellow
-$pipBefore = (& $VenvPip --version 2>&1) -replace "pip ", "" -replace " from.*", ""
-& $VenvPython -m pip install --upgrade pip --quiet 2>&1 | Out-Null
-$pipAfter  = (& $VenvPip --version 2>&1) -replace "pip ", "" -replace " from.*", ""
-if ($pipBefore -eq $pipAfter) {
-    Write-Host "      pip $pipAfter - already latest, skipped." -ForegroundColor Green
+Write-Host "[3/6] Upgrading pip ..." -ForegroundColor Yellow
+Invoke-Pip -PipArgs @("install", "--upgrade", "pip", "wheel", "setuptools>=70,<82") -Label "pip bootstrap"
+
+# ── Step 4: PyTorch (CUDA then CPU fallback) ──────────────────
+Write-Host ""
+Write-Host "[4/6] PyTorch ..." -ForegroundColor Yellow
+
+if (Test-TorchImport $VenvPython) {
+    $tv = & $VenvPython -c "import torch; print(torch.__version__)"
+    Write-Host "      torch $tv already installed." -ForegroundColor Green
 } else {
-    Write-Host "      pip upgraded: $pipBefore -> $pipAfter" -ForegroundColor Green
-}
-
-# ── Step 3: Core packages ─────────────────────────────────────
-Write-Host ""
-Write-Host "[4/5] Checking core packages ..." -ForegroundColor Yellow
-Write-Host ""
-
-$corePackages = @(
-    @{ PipName = "torch";        IndexUrl = "https://download.pytorch.org/whl/cu128" },
-    @{ PipName = "numpy" },
-    @{ PipName = "pandas" },
-    @{ PipName = "scikit-learn" },
-    @{ PipName = "scipy" },
-    @{ PipName = "matplotlib" },
-    @{ PipName = "seaborn" },
-    @{ PipName = "tqdm" },
-    @{ PipName = "pyyaml" },
-    @{ PipName = "joblib" },
-    @{ PipName = "tensorboard" },
-    @{ PipName = "invoke" }
-)
-
-function Install-Or-Upgrade {
-    param(
-        [string]$PipName,
-        [string]$IndexUrl = ""
-    )
-
-    $showOutput  = & $VenvPip show $PipName 2>&1
-    $isInstalled = ($LASTEXITCODE -eq 0)
-
-    if ($isInstalled) {
-        $currentVer = ($showOutput | Where-Object { $_ -match "^Version:" }) -replace "Version:\s*", ""
-
-        if ($IndexUrl -ne "") {
-            $latestInfo = & $VenvPip index versions $PipName --index-url $IndexUrl 2>&1 | Select-Object -First 1
-        } else {
-            $latestInfo = & $VenvPip index versions $PipName 2>&1 | Select-Object -First 1
-        }
-
-        $latestVer = ""
-        if ($latestInfo -match "\((.+?)\)") {
-            $allVersions = $Matches[1] -split ",\s*"
-            $latestVer   = $allVersions[0].Trim()
-        }
-
-        if ($latestVer -ne "" -and $latestVer -ne $currentVer) {
-            Write-Host ("  UPGRADING  {0,-20} {1} -> {2}" -f $PipName, $currentVer, $latestVer) -ForegroundColor White
-            if ($IndexUrl -ne "") {
-                & $VenvPip install --upgrade $PipName --index-url $IndexUrl --quiet 2>&1 | Out-Null
-            } else {
-                & $VenvPip install --upgrade $PipName --quiet 2>&1 | Out-Null
+    $torchInstalled = $false
+    foreach ($spec in @(
+        @{ Label = "CUDA 12.8"; Args = @("install", "torch", "torchvision", "torchaudio", "--index-url", "https://download.pytorch.org/whl/cu128") },
+        @{ Label = "CPU";      Args = @("install", "torch", "torchvision", "torchaudio", "--index-url", "https://download.pytorch.org/whl/cpu") },
+        @{ Label = "PyPI";     Args = @("install", "torch", "torchvision", "torchaudio") }
+    )) {
+        Write-Host "      Trying torch ($($spec.Label)) ..." -ForegroundColor White
+        try {
+            Invoke-Pip -PipArgs $spec.Args -Label "torch $($spec.Label)"
+            if (Test-TorchImport $VenvPython) {
+                $torchInstalled = $true
+                break
             }
-            Write-Host ("  [OK] Upgraded {0} to v{1}" -f $PipName, $latestVer) -ForegroundColor Green
-        } else {
-            Write-Host ("  SKIP       {0,-20} already at latest v{1}" -f $PipName, $currentVer) -ForegroundColor Gray
+        } catch {
+            Write-Host "      $($spec.Label) install failed: $_" -ForegroundColor Yellow
         }
-    } else {
-        Write-Host ("  INSTALLING {0,-20} not found" -f $PipName) -ForegroundColor White
-        if ($IndexUrl -ne "") {
-            & $VenvPip install $PipName --index-url $IndexUrl --quiet 2>&1 | Out-Null
-        } else {
-            & $VenvPip install $PipName --quiet 2>&1 | Out-Null
+    }
+    if (-not $torchInstalled) {
+        Write-Host "      ERROR: Could not install PyTorch. Install Python 3.11 or 3.12 and re-run." -ForegroundColor Red
+        exit 1
+    }
+    $tv = & $VenvPython -c "import torch; print(torch.__version__)"
+    Write-Host "      torch $tv installed." -ForegroundColor Green
+}
+
+# ── Step 5: requirements.txt (all other training deps) ────────
+Write-Host ""
+Write-Host "[5/6] requirements.txt (scientific stack, invoke, onnx, data tools) ..." -ForegroundColor Yellow
+if (-not (Test-Path $ReqFile)) {
+    throw "Missing $ReqFile"
+}
+Invoke-Pip -PipArgs @("install", "-r", $ReqFile) -Label "requirements.txt"
+
+# ── Step 6: Optional TFLite export (off by default — conflicts with training stack) ─
+if ($env:INSTALL_TFLITE -eq "1") {
+    Write-Host ""
+    Write-Host '[6/6] Optional TFLite export packages (INSTALL_TFLITE=1) ...' -ForegroundColor Yellow
+    foreach ($pkg in @("tensorflow-cpu", "onnx2tf")) {
+        try {
+            Invoke-Pip -PipArgs @("install", $pkg) -Label $pkg
+            Write-Host "      $pkg installed." -ForegroundColor Green
+        } catch {
+            Write-Host "      $pkg skipped: $_" -ForegroundColor Yellow
         }
-        $ver = (& $VenvPip show $PipName 2>&1 | Where-Object { $_ -match "^Version:" }) -replace "Version:\s*", ""
-        Write-Host ("  [OK] Installed {0} v{1}" -f $PipName, $ver) -ForegroundColor Green
     }
+} else {
+    Write-Host ""
+    Write-Host '[6/6] Skipping TFLite stack (set INSTALL_TFLITE=1 to enable).' -ForegroundColor Gray
 }
 
-foreach ($pkg in $corePackages) {
-    $idx = if ($pkg.IndexUrl) { $pkg.IndexUrl } else { "" }
-    Install-Or-Upgrade -PipName $pkg.PipName -IndexUrl $idx
-}
-
-# ── Step 4: Optional TFLite packages ─────────────────────────
-Write-Host ""
-Write-Host "[5/5] Checking optional TFLite export packages ..." -ForegroundColor Yellow
-Write-Host ""
-
-$optionalPackages = @(
-    @{ PipName = "onnxscript" },
-    @{ PipName = "onnx" },
-    @{ PipName = "onnxruntime" },
-    @{ PipName = "tensorflow-cpu" },
-    @{ PipName = "onnx2tf" }
-)
-
-foreach ($pkg in $optionalPackages) {
-    try {
-        Install-Or-Upgrade -PipName $pkg.PipName
-    } catch {
-        Write-Host ("  [WARN] {0} skipped (non-fatal)" -f $pkg.PipName) -ForegroundColor Yellow
-    }
-}
-
-# ── Write VS Code settings ────────────────────────────────────
+# ── VS Code settings ──────────────────────────────────────────
 $VscodeDir    = Join-Path $ProjectRoot ".vscode"
 $SettingsPath = Join-Path $VscodeDir "settings.json"
 if (-not (Test-Path $SettingsPath)) {
     New-Item -ItemType Directory -Path $VscodeDir -Force | Out-Null
-    $l1 = '{'
-    $l2 = '    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",'
-    $l3 = '    "python.terminal.activateEnvironment": true,'
-    $l4 = '    "python.terminal.activateEnvInCurrentTerminal": true'
-    $l5 = '}'
-    ($l1, $l2, $l3, $l4, $l5) | Set-Content -Path $SettingsPath -Encoding UTF8
-    Write-Host ""
-    Write-Host "  VS Code settings written to .vscode\settings.json" -ForegroundColor Green
+    @'
+{
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+    "python.terminal.activateEnvironment": true,
+    "python.terminal.activateEnvInCurrentTerminal": true
+}
+'@ | Set-Content -Path $SettingsPath -Encoding UTF8
 }
 
-# ── Verify imports ────────────────────────────────────────────
+# ── Verify all critical imports ───────────────────────────────
 Write-Host ""
 Write-Host "------------------------------------------------------" -ForegroundColor Gray
-Write-Host " Verifying critical imports ..." -ForegroundColor Cyan
+Write-Host " Verifying imports ..." -ForegroundColor Cyan
 Write-Host "------------------------------------------------------" -ForegroundColor Gray
-Write-Host ""
 
-$verifyScript = @"
-checks = [
-    ('torch',       'torch'),
-    ('numpy',       'numpy'),
-    ('pandas',      'pandas'),
-    ('sklearn',     'sklearn'),
-    ('scipy',       'scipy'),
-    ('matplotlib',  'matplotlib'),
-    ('tensorboard', 'tensorboard'),
-    ('invoke',      'invoke'),
-]
-all_ok = True
-for label, mod in checks:
-    try:
-        m = __import__(mod)
-        ver = getattr(m, '__version__', 'ok')
-        print(f'  OK   {label:<15} v{ver}')
-    except ImportError as e:
-        print(f'  FAIL {label:<15} {e}')
-        all_ok = False
-print()
-print('All core packages OK' if all_ok else 'Some packages FAILED - re-run the script')
-"@
+$VerifyScript = Join-Path $ProjectRoot "scripts\verify_imports.py"
+& $VenvPython $VerifyScript
+if ($LASTEXITCODE -ne 0) {
+    Write-Host ""
+    Write-Host 'Setup incomplete - fix errors above and re-run setup.ps1' -ForegroundColor Red
+    exit 1
+}
 
-& $VenvPython -c $verifyScript 2>&1 | ForEach-Object { Write-Host $_ }
-
-# ── Done ──────────────────────────────────────────────────────
 Write-Host ""
 Write-Host "======================================================" -ForegroundColor Cyan
 Write-Host "  SETUP COMPLETE" -ForegroundColor Cyan
 Write-Host "======================================================" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "  Activate env : .\.venv\Scripts\Activate.ps1" -ForegroundColor Gray
-Write-Host "  Then use inv : inv smoke | inv train | inv predict" -ForegroundColor Gray
-Write-Host ""
-
-& "$ProjectRoot\.venv\Scripts\Activate.ps1"
-Write-Host ".venv is now active. Use 'inv' to run tasks." -ForegroundColor Green
+Write-Host '  Activate : .\.venv\Scripts\Activate.ps1' -ForegroundColor Gray
+Write-Host '  Data     : inv data-cities' -ForegroundColor Gray
+Write-Host '  Train    : inv train' -ForegroundColor Gray
 Write-Host ""
