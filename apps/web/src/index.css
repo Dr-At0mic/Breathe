@@ -19,9 +19,9 @@ body {
 }
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .card {
-  background: rgba(26, 16, 60, 0.8);
-  border: 1px solid rgba(255, 0, 255, 0.25);
-  border-top: 2px solid var(--secondary);
+  background: rgba(22, 20, 31, 0.85);
+  border: 1px solid var(--primary-a22);
+  border-top: 2px solid var(--secondary-a40);
   padding: 16px;
   clip-path: polygon(
     0 8px, 8px 0,
@@ -70,7 +70,7 @@ body {
 .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .menu-card {
   padding: 16px; background: rgba(26, 16, 60, 0.6); border: 1px solid var(--border);
-  border-top: 2px solid rgba(0, 255, 255, 0.35);
+  border-top: 2px solid var(--secondary-a35);
   text-decoration: none; color: inherit; font-weight: 600;
   clip-path: polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px));
 }
@@ -83,7 +83,7 @@ body {
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.badge { background: rgba(0, 255, 136, 0.1); color: var(--signal); padding: 4px 10px; font-size: 0.8rem; font-weight: 600; border: 1px solid rgba(0,255,136,0.3); }
+.badge { background: var(--signal-a10); color: var(--signal); padding: 4px 10px; font-size: 0.8rem; font-weight: 600; border: 1px solid var(--signal-a30); }
 .map-wrap { overflow: hidden; border: 1px solid var(--border); clip-path: polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px)); }
 .avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; border: 2px solid var(--secondary); }
 .journey-hero { width: 100%; max-height: 220px; object-fit: cover; border: 1px solid var(--border); }

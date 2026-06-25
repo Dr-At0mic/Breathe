@@ -36,7 +36,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 20px rgba(255, 0, 255, 0.5));
+  filter: drop-shadow(0 0 12px var(--primary-a22));
 }
 
 .home-gauge__level {
@@ -45,7 +45,7 @@
   text-transform: uppercase;
   letter-spacing: 0.15em;
   color: var(--secondary);
-  text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+  text-shadow: 0 0 5px var(--secondary-a25);
 }
 
 .home-gauge__copy {
@@ -61,7 +61,7 @@
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--secondary);
-  text-shadow: 0 0 5px rgba(0, 255, 255, 0.6);
+  text-shadow: 0 0 4px var(--secondary-a25);
   margin: 0 0 0.85rem;
 }
 
@@ -103,7 +103,7 @@
   font-family: var(--font-code);
   font-size: 1.1rem;
   color: var(--signal);
-  text-shadow: 0 0 6px rgba(0, 255, 136, 0.4);
+  text-shadow: 0 0 4px var(--signal-a30);
 }
 
 .home-hourly {
@@ -154,7 +154,7 @@
 
 .home-link:hover {
   color: var(--primary);
-  text-shadow: 0 0 8px rgba(255, 0, 255, 0.5);
+  text-shadow: 0 0 5px var(--primary-a22);
 }
 
 .home-health p {
@@ -226,8 +226,8 @@
   inset: -0.5rem -1rem auto;
   height: 120px;
   background-image:
-    linear-gradient(transparent 95%, rgba(255, 0, 255, 0.35) 95%),
-    linear-gradient(90deg, transparent 95%, rgba(255, 0, 255, 0.35) 95%);
+    linear-gradient(transparent 95%, var(--primary-a22) 95%),
+    linear-gradient(90deg, transparent 95%, var(--primary-a22) 95%);
   background-size: 32px 32px;
   transform: perspective(400px) rotateX(58deg);
   transform-origin: top center;

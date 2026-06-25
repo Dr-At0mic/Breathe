@@ -11,7 +11,7 @@
 
 .cyber-card.unread {
   border-left: 3px solid var(--signal);
-  box-shadow: inset 4px 0 12px rgba(0, 255, 136, 0.12);
+  box-shadow: inset 4px 0 10px var(--signal-a10);
   cursor: pointer;
 }
 
@@ -38,7 +38,7 @@
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--secondary);
-  text-shadow: 0 0 5px rgba(0, 255, 255, 0.6);
+  text-shadow: 0 0 4px var(--secondary-a25);
   margin: 0 0 0.85rem;
 }
 
@@ -60,7 +60,7 @@
 
 .app-link:hover {
   color: var(--primary);
-  text-shadow: 0 0 8px rgba(255, 0, 255, 0.5);
+  text-shadow: 0 0 5px var(--primary-a22);
 }
 
 .app-loading,
@@ -121,7 +121,7 @@
 .app-tabs button:hover {
   color: var(--secondary);
   border-color: var(--secondary);
-  box-shadow: 0 0 8px rgba(0, 255, 255, 0.35);
+  box-shadow: 0 0 6px var(--secondary-a20);
 }
 
 .app-tabs button.active {
@@ -153,9 +153,9 @@
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  background: rgba(26, 16, 60, 0.6);
+  background: rgba(22, 20, 31, 0.65);
   border: 1px solid var(--border);
-  border-top: 2px solid rgba(0, 255, 255, 0.35);
+  border-top: 2px solid var(--secondary-a35);
   clip-path: polygon(
     0 8px, 8px 0,
     calc(100% - 8px) 0, 100% 8px,
@@ -168,7 +168,7 @@
 .app-menu-card:hover {
   transform: translateY(-2px);
   border-color: var(--secondary);
-  box-shadow: 0 0 16px rgba(0, 255, 255, 0.2);
+  box-shadow: 0 0 10px var(--secondary-a12);
   color: var(--secondary);
 }
 
@@ -180,8 +180,8 @@
   text-decoration: none;
   color: inherit;
   padding: 1rem;
-  background: rgba(26, 16, 60, 0.6);
-  border: 1px solid rgba(255, 0, 255, 0.25);
+  background: rgba(22, 20, 31, 0.65);
+  border: 1px solid var(--primary-a22);
   border-top: 2px solid var(--secondary);
   clip-path: polygon(
     0 8px, 8px 0,
@@ -194,7 +194,7 @@
 
 .app-list-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 16px rgba(0, 255, 255, 0.2);
+  box-shadow: 0 0 10px var(--secondary-a12);
 }
 
 .app-list-card strong {
@@ -240,7 +240,7 @@
 .cyber-barchart__fill--v {
   width: 100%;
   background: var(--gradient-bar);
-  box-shadow: 0 0 10px rgba(0, 255, 255, 0.35);
+  box-shadow: 0 0 6px var(--secondary-a20);
   transition: height 300ms ease-out;
 }
 
@@ -286,7 +286,7 @@
 .cyber-barchart__fill--h {
   height: 100%;
   background: var(--gradient-signal);
-  box-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
+  box-shadow: 0 0 5px var(--signal-a30);
 }
 
 .cyber-barchart__row-value {
@@ -329,7 +329,7 @@
 .metric-detail-bar > div {
   height: 100%;
   background: var(--gradient-bar);
-  box-shadow: 0 0 6px rgba(0, 255, 255, 0.4);
+  box-shadow: 0 0 4px var(--secondary-a20);
 }
 
 /* Stack inside pages */
@@ -363,7 +363,7 @@
 .app-field select:focus {
   outline: none;
   border-bottom-color: var(--secondary);
-  box-shadow: 0 0 12px rgba(0, 255, 255, 0.35);
+  box-shadow: 0 0 8px var(--secondary-a20);
 }
 
 .app-field label {

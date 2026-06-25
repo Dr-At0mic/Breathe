@@ -3,29 +3,54 @@
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@700;800;900&family=Share+Tech+Mono&display=swap');
 
 :root {
-  --background: #090014;
-  --foreground: #E0E0E0;
-  --card: #12121a;
-  --muted: #1a103c;
-  --muted-foreground: #6b7280;
-  --primary: #FF00FF;
-  --secondary: #00FFFF;
-  --tertiary: #FF9900;
-  --signal: #00FF88;
-  --border: #2D1B4E;
-  --border-active: #00FFFF;
-  --destructive: #FF3366;
-  --ring: #00FFFF;
+  /* Mild NeonVoid — twilight void, desaturated accents */
+  --background: #0e0c14;
+  --foreground: #d4d4da;
+  --card: #16141f;
+  --muted: #1e1a2e;
+  --muted-foreground: #7a7a8c;
+  --primary: #a78bfa;
+  --secondary: #67b8c7;
+  --tertiary: #c9a066;
+  --signal: #6bc9a0;
+  --border: #2a2638;
+  --border-active: #67b8c7;
+  --destructive: #e07a8f;
+  --ring: #67b8c7;
 
-  --gradient-sunset: linear-gradient(to right, #FF9900, #FF00FF, #00FFFF);
-  --gradient-sun: linear-gradient(to bottom, #FF9900, #FF00FF);
-  --gradient-bar: linear-gradient(to right, #FF00FF, #00FFFF);
-  --gradient-signal: linear-gradient(to right, #00FF88, #00FFFF);
+  --gradient-sunset: linear-gradient(to right, #c9a066, #a78bfa, #67b8c7);
+  --gradient-sun: linear-gradient(to bottom, #c9a066, #a78bfa);
+  --gradient-bar: linear-gradient(to right, #a78bfa, #67b8c7);
+  --gradient-signal: linear-gradient(to right, #6bc9a0, #67b8c7);
 
-  --glow-primary: 0 0 5px #FF00FF, 0 0 20px rgba(255, 0, 255, 0.4);
-  --glow-secondary: 0 0 5px #00FFFF, 0 0 20px rgba(0, 255, 255, 0.4);
-  --glow-signal: 0 0 5px #00FF88, 0 0 10px rgba(0, 255, 136, 0.4), 0 0 40px rgba(0, 255, 136, 0.2);
-  --glow-hover: 0 0 20px #00FFFF, 0 0 40px rgba(0, 255, 255, 0.6);
+  --glow-primary: 0 0 4px rgba(167, 139, 250, 0.35), 0 0 14px rgba(167, 139, 250, 0.12);
+  --glow-secondary: 0 0 4px rgba(103, 184, 199, 0.35), 0 0 14px rgba(103, 184, 199, 0.12);
+  --glow-signal: 0 0 4px rgba(107, 201, 160, 0.3), 0 0 10px rgba(107, 201, 160, 0.1);
+  --glow-hover: 0 0 10px rgba(103, 184, 199, 0.3), 0 0 22px rgba(103, 184, 199, 0.15);
+
+  /* Semantic alpha overlays — use instead of hardcoded neon rgba */
+  --primary-a45: rgba(167, 139, 250, 0.45);
+  --primary-a30: rgba(167, 139, 250, 0.3);
+  --primary-a22: rgba(167, 139, 250, 0.22);
+  --primary-a12: rgba(167, 139, 250, 0.12);
+  --secondary-a70: rgba(103, 184, 199, 0.7);
+  --secondary-a40: rgba(103, 184, 199, 0.4);
+  --secondary-a35: rgba(103, 184, 199, 0.35);
+  --secondary-a25: rgba(103, 184, 199, 0.25);
+  --secondary-a20: rgba(103, 184, 199, 0.2);
+  --secondary-a12: rgba(103, 184, 199, 0.12);
+  --secondary-a10: rgba(103, 184, 199, 0.1);
+  --secondary-a08: rgba(103, 184, 199, 0.08);
+  --secondary-a06: rgba(103, 184, 199, 0.06);
+  --signal-a55: rgba(107, 201, 160, 0.55);
+  --signal-a40: rgba(107, 201, 160, 0.4);
+  --signal-a30: rgba(107, 201, 160, 0.3);
+  --signal-a12: rgba(107, 201, 160, 0.12);
+  --signal-a10: rgba(107, 201, 160, 0.1);
+  --signal-a06: rgba(107, 201, 160, 0.06);
+  --tertiary-a50: rgba(201, 160, 102, 0.5);
+  --tertiary-a30: rgba(201, 160, 102, 0.3);
+  --tertiary-a08: rgba(201, 160, 102, 0.08);
 
   --font-display: "Orbitron", sans-serif;
   --font-ui: "Share Tech Mono", monospace;
@@ -69,8 +94,8 @@
 }
 
 @keyframes rgbShift {
-  0%, 100% { text-shadow: -2px 0 #FF00FF, 2px 0 #00FFFF; }
-  50% { text-shadow: 2px 0 #FF00FF, -2px 0 #00FFFF; }
+  0%, 100% { text-shadow: -1px 0 var(--primary-a30), 1px 0 var(--secondary-a25); }
+  50% { text-shadow: 1px 0 var(--primary-a30), -1px 0 var(--secondary-a25); }
 }
 
 @keyframes scanline-scroll {
@@ -84,8 +109,8 @@
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 10px #00FFFF; }
-  50% { box-shadow: 0 0 25px #00FFFF, 0 0 50px rgba(0, 255, 255, 0.4); }
+  0%, 100% { box-shadow: 0 0 6px var(--secondary-a25); }
+  50% { box-shadow: 0 0 14px var(--secondary-a35), 0 0 28px var(--secondary-a12); }
 }
 
 @keyframes typing {
@@ -131,19 +156,19 @@
 }
 
 .cyber-glitch::before {
-  color: #FF00FF;
-  text-shadow: -1px 0 #FF00FF;
+  color: var(--primary);
+  text-shadow: -1px 0 var(--primary-a30);
   clip-path: inset(10% 0 80% 0);
   animation: glitch-before 3s infinite linear;
-  opacity: 0.8;
+  opacity: 0.35;
 }
 
 .cyber-glitch::after {
-  color: #00FFFF;
-  text-shadow: 1px 0 #00FFFF;
+  color: var(--secondary);
+  text-shadow: 1px 0 var(--secondary-a25);
   clip-path: inset(60% 0 20% 0);
   animation: glitch-after 3s infinite linear;
-  opacity: 0.8;
+  opacity: 0.35;
 }
 
 .cyber-hero-title {
@@ -156,7 +181,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 30px rgba(255, 0, 255, 0.6));
+  filter: drop-shadow(0 0 16px var(--primary-a22));
   animation: rgbShift 2s ease-in-out infinite;
 }
 
@@ -167,7 +192,7 @@
   border-right: 2px solid var(--signal);
   font-family: var(--font-code);
   color: var(--signal);
-  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+  text-shadow: 0 0 6px var(--signal-a30);
   animation: typing 3s steps(32, end) forwards, blink 0.75s step-end infinite;
   max-width: 100%;
 }
@@ -175,10 +200,10 @@
 /* ── Cards ───────────────────────────────────────────────── */
 
 .cyber-card {
-  background: rgba(26, 16, 60, 0.8);
+  background: rgba(22, 20, 31, 0.85);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 0, 255, 0.3);
-  border-top: 2px solid var(--secondary);
+  border: 1px solid var(--primary-a22);
+  border-top: 2px solid var(--secondary-a40);
   padding: 1.5rem;
   transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -187,15 +212,15 @@
 
 .cyber-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(0, 255, 255, 0.7);
-  box-shadow: 0 0 20px rgba(0, 255, 255, 0.25);
+  border-color: var(--secondary-a40);
+  box-shadow: 0 0 14px var(--secondary-a12);
 }
 
 .cyber-card-title {
   font-family: var(--font-display);
   font-size: 1.25rem;
   color: var(--secondary);
-  text-shadow: 0 0 5px rgba(0, 255, 255, 0.8);
+  text-shadow: 0 0 4px var(--secondary-a25);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin: 0 0 0.5rem;
@@ -204,9 +229,9 @@
 .animated-border {
   background:
     linear-gradient(var(--background), var(--background)) padding-box,
-    linear-gradient(to right, #FF00FF, #00FFFF) border-box;
+    var(--gradient-bar) border-box;
   border: 2px solid transparent;
-  animation: hue-rotate-border 4s linear infinite;
+  animation: hue-rotate-border 8s linear infinite;
 }
 
 /* ── Buttons ─────────────────────────────────────────────── */
@@ -307,8 +332,8 @@
 }
 
 .cyber-btn-signal:hover:not(:disabled) {
-  filter: brightness(1.12);
-  box-shadow: 0 0 12px #00FF88, 0 0 28px rgba(0, 255, 136, 0.55);
+  filter: brightness(1.06);
+  box-shadow: 0 0 8px var(--signal-a40), 0 0 18px var(--signal-a12);
 }
 
 .cyber-btn-ghost {
@@ -319,10 +344,10 @@
 }
 
 .cyber-btn-ghost:hover:not(:disabled) {
-  background: rgba(0, 255, 255, 0.08);
+  background: var(--secondary-a08);
   color: var(--secondary);
   border-color: var(--secondary);
-  box-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+  box-shadow: 0 0 6px var(--secondary-a20);
 }
 
 /* Glitch text is for headlines only — not interactive controls */
@@ -365,13 +390,13 @@
 }
 
 .cyber-input::placeholder {
-  color: rgba(255, 0, 255, 0.45);
+  color: var(--primary-a45);
 }
 
 .cyber-input:focus {
   outline: none;
   border-bottom-color: var(--secondary);
-  box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+  box-shadow: 0 0 10px var(--secondary-a25);
 }
 
 .cyber-label {
@@ -387,9 +412,9 @@
 /* ── Terminal ────────────────────────────────────────────── */
 
 .cyber-terminal {
-  border: 2px solid var(--secondary);
-  background: rgba(0, 0, 0, 0.8);
-  box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+  border: 2px solid var(--secondary-a40);
+  background: rgba(0, 0, 0, 0.75);
+  box-shadow: 0 0 12px var(--secondary-a12);
 }
 
 .cyber-terminal-bar {
@@ -397,8 +422,8 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: rgba(0, 255, 255, 0.1);
-  border-bottom: 1px solid var(--secondary);
+  background: var(--secondary-a06);
+  border-bottom: 1px solid var(--secondary-a25);
 }
 
 .cyber-terminal-dot {
@@ -416,7 +441,7 @@
   margin-left: 0.5rem;
   font-family: var(--font-ui);
   font-size: 0.65rem;
-  color: rgba(0, 255, 255, 0.7);
+  color: var(--secondary-a70);
   text-transform: uppercase;
   letter-spacing: 0.2em;
 }
@@ -452,7 +477,7 @@
 }
 
 .cyber-terminal-status {
-  border-top: 1px solid rgba(0, 255, 255, 0.3);
+  border-top: 1px solid var(--secondary-a25);
   background: var(--background);
   padding: 0.35rem 1rem;
   font-family: var(--font-ui);
@@ -479,9 +504,9 @@
   right: -80px;
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, #FF9900, #FF00FF);
+  background: var(--gradient-sun);
   filter: blur(100px);
-  opacity: 0.15;
+  opacity: 0.07;
 }
 
 .cyber-grid-floor {
@@ -491,21 +516,21 @@
   width: 200%;
   height: 55%;
   background-image:
-    linear-gradient(transparent 95%, #FF00FF 95%),
-    linear-gradient(90deg, transparent 95%, #FF00FF 95%);
+    linear-gradient(transparent 95%, var(--primary-a22) 95%),
+    linear-gradient(90deg, transparent 95%, var(--primary-a22) 95%);
   background-size: 40px 40px;
   transform: perspective(500px) rotateX(60deg) translateY(-100px) scale(2);
   transform-origin: top center;
   mask-image: linear-gradient(to bottom, transparent, black);
-  opacity: 0.35;
+  opacity: 0.16;
 }
 
 .cyber-circuit-texture {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+    linear-gradient(var(--signal-a06) 1px, transparent 1px),
+    linear-gradient(90deg, var(--signal-a06) 1px, transparent 1px);
   background-size: 50px 50px;
 }
 
@@ -514,9 +539,9 @@
   inset: 0;
   z-index: 49;
   background: linear-gradient(90deg,
-    rgba(255, 0, 0, 0.04),
-    rgba(0, 255, 0, 0.02),
-    rgba(0, 0, 255, 0.04));
+    rgba(255, 0, 0, 0.015),
+    rgba(0, 255, 0, 0.008),
+    rgba(0, 0, 255, 0.015));
   pointer-events: none;
 }
 
@@ -528,8 +553,8 @@
     0deg,
     transparent,
     transparent 2px,
-    rgba(0, 0, 0, 0.25) 2px,
-    rgba(0, 0, 0, 0.25) 4px
+    rgba(0, 0, 0, 0.12) 2px,
+    rgba(0, 0, 0, 0.12) 4px
   );
   pointer-events: none;
 }
@@ -541,7 +566,7 @@
   width: 100%;
   height: 4px;
   z-index: 51;
-  background: linear-gradient(to bottom, transparent, rgba(0, 255, 255, 0.06), transparent);
+  background: linear-gradient(to bottom, transparent, var(--secondary-a06), transparent);
   animation: scanline-scroll 8s linear infinite;
   pointer-events: none;
 }
@@ -562,7 +587,7 @@
 .cyber-icon-diamond:hover {
   transform: rotate(90deg);
   border-color: var(--secondary);
-  box-shadow: 0 0 15px rgba(0, 255, 255, 0.6);
+  box-shadow: 0 0 10px var(--secondary-a25);
 }
 
 .cyber-icon-diamond > span {

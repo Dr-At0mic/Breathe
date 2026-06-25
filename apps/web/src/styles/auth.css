@@ -83,7 +83,7 @@
 
 .auth-layout__link:hover {
   color: var(--primary);
-  text-shadow: 0 0 8px rgba(255, 0, 255, 0.6);
+  text-shadow: 0 0 5px var(--primary-a22);
 }
 
 .auth-layout__link-row {
@@ -107,24 +107,24 @@
   text-transform: uppercase;
   letter-spacing: 0.15em;
   padding: 0.35rem 0.65rem;
-  border: 1px solid rgba(0, 255, 136, 0.4);
+  border: 1px solid var(--signal-a30);
   color: var(--signal);
-  background: rgba(0, 255, 136, 0.06);
+  background: var(--signal-a06);
   box-shadow: var(--glow-signal);
 }
 
 .auth-layout__badge--warn {
-  border-color: rgba(255, 153, 0, 0.5);
+  border: 1px solid var(--tertiary-a50);
   color: var(--tertiary);
-  background: rgba(255, 153, 0, 0.08);
-  box-shadow: 0 0 8px rgba(255, 153, 0, 0.3);
+  background: var(--tertiary-a08);
+  box-shadow: 0 0 6px var(--tertiary-a30);
 }
 
 .auth-layout__err {
   font-family: var(--font-ui);
   font-size: 0.8rem;
   color: var(--destructive);
-  text-shadow: 0 0 8px rgba(255, 51, 102, 0.4);
+  text-shadow: 0 0 6px rgba(224, 122, 143, 0.35);
   margin: 0.5rem 0 0;
   text-align: center;
 }
