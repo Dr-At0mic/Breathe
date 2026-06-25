@@ -9,6 +9,7 @@ import RegisterPage from './pages/auth/RegisterPage';
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 import HomePage from './pages/home/HomePage';
 import ForecastInsightsPage from './pages/home/ForecastInsightsPage';
+import MetricsDetailPage from './pages/home/MetricsDetailPage';
 import TripsPage from './pages/trips/TripsPage';
 import PlanAheadPage from './pages/trips/PlanAheadPage';
 import TripDetailsPage from './pages/trips/TripDetailsPage';
@@ -25,7 +26,7 @@ const qc = new QueryClient();
 
 function PrivateRoute({ children }: { children: ReactNode }) {
   const { loggedIn, ready } = useAuth();
-  if (!ready) return <p className="loading">Loading…</p>;
+  if (!ready) return <p className="auth-loading">Initializing…</p>;
   return loggedIn ? <>{children}</> : <Navigate to="/login" replace />;
 }
 
@@ -42,6 +43,7 @@ export default function App() {
               <Route element={<PrivateRoute><MainShell /></PrivateRoute>}>
                 <Route path="/home" element={<HomePage />} />
                 <Route path="/home/forecast" element={<ForecastInsightsPage />} />
+                <Route path="/home/metrics" element={<MetricsDetailPage />} />
                 <Route path="/trips" element={<TripsPage />} />
                 <Route path="/trips/plan" element={<PlanAheadPage />} />
                 <Route path="/trips/:id" element={<TripDetailsPage />} />

@@ -4,6 +4,9 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { tripsApi } from '../../api/trips';
 import { airQualityApi } from '../../api/airQuality';
 import { locationsApi } from '../../api/user';
+import type { PredictedAqi } from '../../types';
+import { CyberButton, PageFrame } from '../../components/cyber';
+import '../../styles/home.css';
 
 export default function EditTripDraftPage() {
   const { id } = useParams<{ id: string }>();
@@ -40,7 +43,7 @@ export default function EditTripDraftPage() {
     ? { lat, lon, units: 'metric' as const }
     : undefined;
 
-  const { data: predicted } = useQuery({
+  const { data: predicted } = useQuery<PredictedAqi>({
     queryKey: ['predicted', id, lat, lon, startDate, endDate],
     queryFn: () => airQualityApi.predicted({ ...predParams!, startDate, endDate }),
     enabled: !!trip && predParams != null,
@@ -56,42 +59,68 @@ export default function EditTripDraftPage() {
     onSuccess: () => nav('/trips'),
   });
 
-  if (!trip) return <p>Loading draft…</p>;
+  if (!trip) return <p className="app-loading">Loading draft…</p>;
 
   return (
-    <div className="stack">
-      <h2>Edit draft</h2>
-      <input value={tripName} onChange={(e) => setTripName(e.target.value)} placeholder="Trip name" />
-      <input value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Destination" />
-      <div className="row-2">
-        <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-        <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-      </div>
-      <select value={transportMode} onChange={(e) => setTransportMode(e.target.value)}>
-        <option value="car">Car</option>
-        <option value="train">Train</option>
-        <option value="plane">Plane</option>
-        <option value="air">Air</option>
-        <option value="sea">Sea</option>
-        <option value="rail">Rail</option>
-      </select>
-
-      <section className="card gauge-card">
-        <h3>Predicted air quality</h3>
-        <div className="aqi-big">{predicted?.aqi ?? '—'}</div>
-        {predicted?.nextHour && (
-          <p>PM2.5 {predicted.nextHour.pm25} · PM10 {predicted.nextHour.pm10} · NO2 {predicted.nextHour.no2}</p>
-        )}
-        <p className="muted">
-          Source: <strong>{predicted?.source ?? '…'}</strong>
-          {predicted?.model?.nearestCity && ` · ${predicted.model.nearestCity}`}
-        </p>
-        <p>{predicted?.quote}</p>
+    <PageFrame title="Edit Draft" titleDataText="DRAFT" subtitle="Adjust trip parameters and confirm when ready">
+      <section className="cyber-card cyber-chamfer app-stack">
+        <div className="app-field">
+          <label htmlFor="trip-name">Trip name</label>
+          <input id="trip-name" value={tripName} onChange={(e) => setTripName(e.target.value)} />
+        </div>
+        <div className="app-field">
+          <label htmlFor="trip-dest">Destination</label>
+          <input id="trip-dest" value={destination} onChange={(e) => setDestination(e.target.value)} />
+        </div>
+        <div className="row-2">
+          <div className="app-field">
+            <label htmlFor="trip-start">Start</label>
+            <input id="trip-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          </div>
+          <div className="app-field">
+            <label htmlFor="trip-end">End</label>
+            <input id="trip-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          </div>
+        </div>
+        <div className="app-field">
+          <label htmlFor="trip-mode">Transport</label>
+          <select id="trip-mode" value={transportMode} onChange={(e) => setTransportMode(e.target.value)}>
+            <option value="car">Car</option>
+            <option value="train">Train</option>
+            <option value="plane">Plane</option>
+            <option value="air">Air</option>
+            <option value="sea">Sea</option>
+            <option value="rail">Rail</option>
+          </select>
+        </div>
       </section>
 
-      <button type="button" className="primary-btn" onClick={() => save.mutate()} disabled={save.isPending}>Save draft</button>
-      <button type="button" className="secondary-btn" onClick={() => confirm.mutate()} disabled={confirm.isPending}>Confirm trip</button>
-      <button type="button" className="secondary-btn" onClick={() => nav('/trips')}>Cancel</button>
-    </div>
+      <section className="animated-border cyber-chamfer">
+        <div className="cyber-card cyber-chamfer home-gauge">
+          <h3 className="app-section-title">Predicted air quality</h3>
+          <div className="home-gauge__value">{predicted?.aqi ?? '—'}</div>
+          {predicted?.nextHour && (
+            <p>PM2.5 {predicted.nextHour.pm25} · PM10 {predicted.nextHour.pm10} · NO2 {predicted.nextHour.no2}</p>
+          )}
+          <p className="app-muted">
+            Source: <strong>{predicted?.source ?? '…'}</strong>
+            {predicted?.model?.nearestCity && ` · ${predicted.model.nearestCity}`}
+          </p>
+          <p>{predicted?.quote}</p>
+        </div>
+      </section>
+
+      <div className="app-actions app-actions--row">
+        <CyberButton type="button" variant="primary" onClick={() => save.mutate()} disabled={save.isPending}>
+          Save draft
+        </CyberButton>
+        <CyberButton type="button" variant="secondary" onClick={() => confirm.mutate()} disabled={confirm.isPending}>
+          Confirm trip
+        </CyberButton>
+        <CyberButton type="button" variant="ghost" onClick={() => nav('/trips')}>
+          Cancel
+        </CyberButton>
+      </div>
+    </PageFrame>
   );
 }

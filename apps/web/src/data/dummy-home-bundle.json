@@ -1,0 +1,82 @@
+{
+  "current": {
+    "aqi": 142,
+    "aqiLevel": "Unhealthy for Sensitive Groups",
+    "narrative": "Air quality is moderate to poor today. Sensitive groups should limit prolonged outdoor exertion.",
+    "metrics": {
+      "pm25": { "value": 52, "unit": "µg/m³" },
+      "pm10": { "value": 98, "unit": "µg/m³" },
+      "no2": { "value": 28, "unit": "µg/m³" },
+      "o3": { "value": 41, "unit": "µg/m³" }
+    },
+    "weather": {
+      "temperature": 32,
+      "humidity": 58,
+      "windSpeed": 12
+    },
+    "insights": {
+      "summary": "Evening hours may bring slightly better conditions as temperatures drop.",
+      "tips": [
+        "Keep windows closed during peak traffic hours.",
+        "Use an N95 mask if you must be outdoors for extended periods.",
+        "Run air purifiers on medium setting indoors."
+      ],
+      "source": "fallback"
+    },
+    "updatedAt": "2026-06-25T10:00:00.000Z"
+  },
+  "hourly": {
+    "slots": [
+      { "time": "2026-06-25T06:00:00.000Z", "aqi": 118 },
+      { "time": "2026-06-25T07:00:00.000Z", "aqi": 125 },
+      { "time": "2026-06-25T08:00:00.000Z", "aqi": 138 },
+      { "time": "2026-06-25T09:00:00.000Z", "aqi": 145 },
+      { "time": "2026-06-25T10:00:00.000Z", "aqi": 142 },
+      { "time": "2026-06-25T11:00:00.000Z", "aqi": 136 },
+      { "time": "2026-06-25T12:00:00.000Z", "aqi": 128 },
+      { "time": "2026-06-25T13:00:00.000Z", "aqi": 122 },
+      { "time": "2026-06-25T14:00:00.000Z", "aqi": 115 },
+      { "time": "2026-06-25T15:00:00.000Z", "aqi": 108 },
+      { "time": "2026-06-25T16:00:00.000Z", "aqi": 102 },
+      { "time": "2026-06-25T17:00:00.000Z", "aqi": 96 }
+    ]
+  },
+  "daily": {
+    "days": [
+      { "date": "2026-06-25", "aqi": 132 },
+      { "date": "2026-06-26", "aqi": 118 },
+      { "date": "2026-06-27", "aqi": 105 },
+      { "date": "2026-06-28", "aqi": 98 },
+      { "date": "2026-06-29", "aqi": 112 },
+      { "date": "2026-06-30", "aqi": 125 },
+      { "date": "2026-07-01", "aqi": 140 }
+    ]
+  },
+  "recommendations": {
+    "structured": {
+      "header": "Today's health tip",
+      "content": "Consider scheduling outdoor exercise before 8 AM when particulate levels are typically lower. Keep hydration up and monitor for throat irritation."
+    }
+  },
+  "homeCopy": {
+    "summaryUnderAqi": "Delhi NCR is experiencing elevated PM2.5 from regional transport and stagnant winds."
+  },
+  "forecastExtras": {
+    "regionalComparison": {
+      "peers": [
+        { "direction": "N", "aqi": 128, "label": "Gurugram" },
+        { "direction": "NE", "aqi": 118, "label": "Noida" },
+        { "direction": "E", "aqi": 95, "label": "Ghaziabad" },
+        { "direction": "S", "aqi": 142, "label": "Faridabad" },
+        { "direction": "W", "aqi": 110, "label": "Delhi" }
+      ]
+    },
+    "peaks": {
+      "bands": [
+        { "label": "06:00–09:00", "aqi": 155 },
+        { "label": "12:00–15:00", "aqi": 138 },
+        { "label": "18:00–21:00", "aqi": 122 }
+      ]
+    }
+  }
+}

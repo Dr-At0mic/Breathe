@@ -1,4 +1,5 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
+import { isDummyDataEnabled } from '../config/dummyMode';
 
 declare module 'axios' {
   export interface AxiosRequestConfig {
@@ -16,7 +17,7 @@ function isOnPublicAuthPage() {
 }
 
 function redirectToLogin() {
-  if (isOnPublicAuthPage()) return;
+  if (isDummyDataEnabled || isOnPublicAuthPage()) return;
   clearSession();
   window.location.assign('/login');
 }

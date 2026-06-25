@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { tripsApi } from '../../api/trips';
 import { locationsApi } from '../../api/user';
+import { CyberButton, PageFrame } from '../../components/cyber';
 
 export default function PlanAheadPage() {
   const nav = useNavigate();
@@ -66,23 +67,51 @@ export default function PlanAheadPage() {
   };
 
   return (
-    <div className="stack">
-      <h2>Plan ahead</h2>
-      <input placeholder="Trip name (optional)" value={tripName} onChange={(e) => setTripName(e.target.value)} />
-      <input placeholder="Origin" value={originLabel} onChange={(e) => searchOrigin(e.target.value)} />
-      <input placeholder="Destination" value={destination} onChange={(e) => searchDest(e.target.value)} />
-      <div className="row-2">
-        <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-        <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-      </div>
-      <select value={transportMode} onChange={(e) => setTransportMode(e.target.value)}>
-        <option value="car">Car</option>
-        <option value="train">Train</option>
-        <option value="plane">Plane</option>
-      </select>
-      <label><input type="checkbox" checked={aqiOpt} onChange={(e) => setAqiOpt(e.target.checked)} /> AQI-optimized routing</label>
-      <button type="button" className="primary-btn" onClick={() => create.mutate(false)} disabled={create.isPending || !destination}>Create trip</button>
-      <button type="button" className="secondary-btn" onClick={() => create.mutate(true)} disabled={create.isPending || !destination}>Save draft</button>
-    </div>
+    <PageFrame title="Plan Ahead" titleDataText="PLAN" subtitle="Configure origin, destination, and travel window">
+      <section className="cyber-card cyber-chamfer app-stack">
+        <div className="app-field">
+          <label htmlFor="tripName">Trip name (optional)</label>
+          <input id="tripName" value={tripName} onChange={(e) => setTripName(e.target.value)} />
+        </div>
+        <div className="app-field">
+          <label htmlFor="origin">Origin</label>
+          <input id="origin" value={originLabel} onChange={(e) => searchOrigin(e.target.value)} />
+        </div>
+        <div className="app-field">
+          <label htmlFor="destination">Destination</label>
+          <input id="destination" value={destination} onChange={(e) => searchDest(e.target.value)} required />
+        </div>
+        <div className="row-2">
+          <div className="app-field">
+            <label htmlFor="start">Start</label>
+            <input id="start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          </div>
+          <div className="app-field">
+            <label htmlFor="end">End</label>
+            <input id="end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          </div>
+        </div>
+        <div className="app-field">
+          <label htmlFor="mode">Transport</label>
+          <select id="mode" value={transportMode} onChange={(e) => setTransportMode(e.target.value)}>
+            <option value="car">Car</option>
+            <option value="train">Train</option>
+            <option value="plane">Plane</option>
+          </select>
+        </div>
+        <label className="toggle-row app-muted">
+          <input type="checkbox" checked={aqiOpt} onChange={(e) => setAqiOpt(e.target.checked)} />
+          AQI-optimized routing
+        </label>
+        <div className="app-actions">
+          <CyberButton type="button" variant="primary" onClick={() => create.mutate(false)} disabled={create.isPending || !destination}>
+            Create trip
+          </CyberButton>
+          <CyberButton type="button" variant="ghost" onClick={() => create.mutate(true)} disabled={create.isPending || !destination}>
+            Save draft
+          </CyberButton>
+        </div>
+      </section>
+    </PageFrame>
   );
 }

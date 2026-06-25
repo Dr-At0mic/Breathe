@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { locationsApi } from '../../api/user';
+import { CyberButton, PageFrame } from '../../components/cyber';
 
 export default function SavedLocationsPage() {
   const [search, setSearch] = useState('');
@@ -23,32 +24,40 @@ export default function SavedLocationsPage() {
   const locations = data?.locations ?? [];
 
   return (
-    <div className="stack">
+    <PageFrame title="Locations" titleDataText="LOCATIONS" subtitle="Saved places for home and trip defaults">
       <div className="row-between">
-        <h2>Saved locations</h2>
-        <Link to="/profile/locations/add" className="secondary-btn">Add location</Link>
+        <div className="app-field" style={{ flex: 1 }}>
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search saved places" />
+        </div>
+        <Link to="/profile/locations/add" className="secondary-btn" style={{ textDecoration: 'none', alignSelf: 'flex-end' }}>
+          Add
+        </Link>
       </div>
-      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search saved places" />
+
       {locations.length === 0 ? (
-        <p className="muted">No saved places yet.</p>
+        <p className="app-muted">No saved places yet.</p>
       ) : (
-        <ul className="card-list">
+        <ul className="card-list app-stack">
           {locations.map((loc) => (
-            <li key={loc.id} className="card">
+            <li key={loc.id} className="cyber-card cyber-chamfer">
               <strong>{loc.name || loc.label}</strong>
-              <p className="muted">{loc.lat.toFixed(4)}, {loc.lon.toFixed(4)}</p>
+              <p className="app-muted">{loc.lat.toFixed(4)}, {loc.lon.toFixed(4)}</p>
               <div className="row-actions">
                 {loc.isPrimary ? (
                   <span className="badge">Primary</span>
                 ) : (
-                  <button type="button" className="secondary-btn" onClick={() => setPrimary.mutate(loc.id)}>Set primary</button>
+                  <CyberButton type="button" variant="ghost" fullWidth={false} onClick={() => setPrimary.mutate(loc.id)}>
+                    Set primary
+                  </CyberButton>
                 )}
-                <button type="button" className="secondary-btn" onClick={() => remove.mutate(loc.id)}>Remove</button>
+                <CyberButton type="button" variant="ghost" fullWidth={false} onClick={() => remove.mutate(loc.id)}>
+                  Remove
+                </CyberButton>
               </div>
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </PageFrame>
   );
 }

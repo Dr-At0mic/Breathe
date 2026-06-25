@@ -1,0 +1,596 @@
+/* NeonVoid / Cyber-Outrun — foundation tokens, atmosphere, primitives */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@700;800;900&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --background: #090014;
+  --foreground: #E0E0E0;
+  --card: #12121a;
+  --muted: #1a103c;
+  --muted-foreground: #6b7280;
+  --primary: #FF00FF;
+  --secondary: #00FFFF;
+  --tertiary: #FF9900;
+  --signal: #00FF88;
+  --border: #2D1B4E;
+  --border-active: #00FFFF;
+  --destructive: #FF3366;
+  --ring: #00FFFF;
+
+  --gradient-sunset: linear-gradient(to right, #FF9900, #FF00FF, #00FFFF);
+  --gradient-sun: linear-gradient(to bottom, #FF9900, #FF00FF);
+  --gradient-bar: linear-gradient(to right, #FF00FF, #00FFFF);
+  --gradient-signal: linear-gradient(to right, #00FF88, #00FFFF);
+
+  --glow-primary: 0 0 5px #FF00FF, 0 0 20px rgba(255, 0, 255, 0.4);
+  --glow-secondary: 0 0 5px #00FFFF, 0 0 20px rgba(0, 255, 255, 0.4);
+  --glow-signal: 0 0 5px #00FF88, 0 0 10px rgba(0, 255, 136, 0.4), 0 0 40px rgba(0, 255, 136, 0.2);
+  --glow-hover: 0 0 20px #00FFFF, 0 0 40px rgba(0, 255, 255, 0.6);
+
+  --font-display: "Orbitron", sans-serif;
+  --font-ui: "Share Tech Mono", monospace;
+  --font-code: "JetBrains Mono", monospace;
+
+  /* Legacy aliases — unmigrated pages */
+  --bg: var(--background);
+  --surface: var(--card);
+  --text: var(--foreground);
+}
+
+/* ── Keyframes ───────────────────────────────────────────── */
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes glitch {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(2px, -2px); clip-path: inset(10% 0 80% 0); }
+  60% { transform: translate(-1px, -1px); clip-path: inset(60% 0 20% 0); }
+  80% { transform: translate(1px, 1px); }
+}
+
+@keyframes glitch-before {
+  0%, 100% { clip-path: inset(10% 0 80% 0); transform: translate(-2px, 0); }
+  20% { clip-path: inset(40% 0 50% 0); transform: translate(-1px, 1px); }
+  40% { clip-path: inset(70% 0 10% 0); transform: translate(-3px, -1px); }
+  60% { clip-path: inset(20% 0 65% 0); transform: translate(1px, 0); }
+  80% { clip-path: inset(55% 0 30% 0); transform: translate(-2px, 1px); }
+}
+
+@keyframes glitch-after {
+  0%, 100% { clip-path: inset(60% 0 20% 0); transform: translate(2px, 0); }
+  20% { clip-path: inset(20% 0 60% 0); transform: translate(3px, -1px); }
+  40% { clip-path: inset(80% 0 5% 0); transform: translate(1px, 1px); }
+  60% { clip-path: inset(5% 0 85% 0); transform: translate(2px, -1px); }
+  80% { clip-path: inset(40% 0 45% 0); transform: translate(-1px, 0); }
+}
+
+@keyframes rgbShift {
+  0%, 100% { text-shadow: -2px 0 #FF00FF, 2px 0 #00FFFF; }
+  50% { text-shadow: 2px 0 #FF00FF, -2px 0 #00FFFF; }
+}
+
+@keyframes scanline-scroll {
+  0% { transform: translateY(-100vh); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes hue-rotate-border {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 10px #00FFFF; }
+  50% { box-shadow: 0 0 25px #00FFFF, 0 0 50px rgba(0, 255, 255, 0.4); }
+}
+
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* ── Chamfers ────────────────────────────────────────────── */
+
+.cyber-chamfer {
+  clip-path: polygon(
+    0 12px, 12px 0,
+    calc(100% - 12px) 0, 100% 12px,
+    100% calc(100% - 12px), calc(100% - 12px) 100%,
+    12px 100%, 0 calc(100% - 12px)
+  );
+}
+
+.cyber-chamfer-sm {
+  clip-path: polygon(
+    0 6px, 6px 0,
+    calc(100% - 6px) 0, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 6px) 100%,
+    6px 100%, 0 calc(100% - 6px)
+  );
+}
+
+/* ── Glitch text ─────────────────────────────────────────── */
+
+.cyber-glitch {
+  position: relative;
+}
+
+.cyber-glitch::before,
+.cyber-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cyber-glitch::before {
+  color: #FF00FF;
+  text-shadow: -1px 0 #FF00FF;
+  clip-path: inset(10% 0 80% 0);
+  animation: glitch-before 3s infinite linear;
+  opacity: 0.8;
+}
+
+.cyber-glitch::after {
+  color: #00FFFF;
+  text-shadow: 1px 0 #00FFFF;
+  clip-path: inset(60% 0 20% 0);
+  animation: glitch-after 3s infinite linear;
+  opacity: 0.8;
+}
+
+.cyber-hero-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  background: var(--gradient-sunset);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 30px rgba(255, 0, 255, 0.6));
+  animation: rgbShift 2s ease-in-out infinite;
+}
+
+.cyber-typewriter {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--signal);
+  font-family: var(--font-code);
+  color: var(--signal);
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+  animation: typing 3s steps(32, end) forwards, blink 0.75s step-end infinite;
+  max-width: 100%;
+}
+
+/* ── Cards ───────────────────────────────────────────────── */
+
+.cyber-card {
+  background: rgba(26, 16, 60, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 0, 255, 0.3);
+  border-top: 2px solid var(--secondary);
+  padding: 1.5rem;
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cyber-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 255, 255, 0.7);
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.25);
+}
+
+.cyber-card-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--secondary);
+  text-shadow: 0 0 5px rgba(0, 255, 255, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.5rem;
+}
+
+.animated-border {
+  background:
+    linear-gradient(var(--background), var(--background)) padding-box,
+    linear-gradient(to right, #FF00FF, #00FFFF) border-box;
+  border: 2px solid transparent;
+  animation: hue-rotate-border 4s linear infinite;
+}
+
+/* ── Buttons ─────────────────────────────────────────────── */
+
+.cyber-btn-outer {
+  display: inline-block;
+}
+
+.cyber-btn-outer--full {
+  display: block;
+  width: 100%;
+}
+
+/* Skew the wrapper — never transform the chamfered button itself */
+.cyber-btn-outer--skew {
+  transform: skewX(-12deg);
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cyber-btn-outer--skew:hover,
+.cyber-btn-outer--skew:focus-within {
+  transform: skewX(0);
+}
+
+.cyber-btn-label {
+  display: inline-block;
+  transform: skewX(12deg);
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cyber-btn-outer--skew:hover .cyber-btn-label,
+.cyber-btn-outer--skew:focus-within .cyber-btn-label {
+  transform: skewX(0);
+}
+
+.cyber-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  border: none;
+  transition: background 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    filter 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cyber-btn--full {
+  width: 100%;
+}
+
+.cyber-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cyber-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: var(--glow-secondary);
+}
+
+.cyber-btn-primary {
+  border: 2px solid var(--secondary);
+  background: transparent;
+  color: var(--secondary);
+}
+
+.cyber-btn-primary:hover:not(:disabled) {
+  background: var(--secondary);
+  color: var(--background);
+  box-shadow: var(--glow-hover);
+}
+
+.cyber-btn-secondary {
+  border: 2px solid var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.cyber-btn-secondary:hover:not(:disabled) {
+  box-shadow: var(--glow-primary);
+  filter: brightness(1.08);
+}
+
+.cyber-btn-signal {
+  border: 2px solid var(--signal);
+  background: var(--signal);
+  color: var(--background);
+  font-weight: 700;
+}
+
+.cyber-btn-signal:hover:not(:disabled) {
+  filter: brightness(1.12);
+  box-shadow: 0 0 12px #00FF88, 0 0 28px rgba(0, 255, 136, 0.55);
+}
+
+.cyber-btn-ghost {
+  background: transparent;
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  min-height: 44px;
+}
+
+.cyber-btn-ghost:hover:not(:disabled) {
+  background: rgba(0, 255, 255, 0.08);
+  color: var(--secondary);
+  border-color: var(--secondary);
+  box-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+}
+
+/* Glitch text is for headlines only — not interactive controls */
+.cyber-btn.cyber-glitch::before,
+.cyber-btn.cyber-glitch::after {
+  display: none;
+}
+
+/* ── Inputs ──────────────────────────────────────────────── */
+
+.cyber-field {
+  margin-bottom: 1rem;
+}
+
+.cyber-input-wrap {
+  position: relative;
+}
+
+.cyber-input-prefix {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--primary);
+  font-family: var(--font-ui);
+  user-select: none;
+  pointer-events: none;
+}
+
+.cyber-input {
+  width: 100%;
+  padding: 0.65rem 0.75rem 0.65rem 1.75rem;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  color: var(--secondary);
+  background: #000;
+  border: none;
+  border-bottom: 2px solid var(--primary);
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.cyber-input::placeholder {
+  color: rgba(255, 0, 255, 0.45);
+}
+
+.cyber-input:focus {
+  outline: none;
+  border-bottom-color: var(--secondary);
+  box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+}
+
+.cyber-label {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--muted-foreground);
+  margin-bottom: 0.35rem;
+}
+
+/* ── Terminal ────────────────────────────────────────────── */
+
+.cyber-terminal {
+  border: 2px solid var(--secondary);
+  background: rgba(0, 0, 0, 0.8);
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+}
+
+.cyber-terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: rgba(0, 255, 255, 0.1);
+  border-bottom: 1px solid var(--secondary);
+}
+
+.cyber-terminal-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cyber-terminal-dot--close { background: var(--destructive); }
+.cyber-terminal-dot--min { background: var(--tertiary); }
+.cyber-terminal-dot--max { background: var(--signal); }
+
+.cyber-terminal-title {
+  margin-left: 0.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  color: rgba(0, 255, 255, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.cyber-terminal-body {
+  padding: 1rem;
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+  color: var(--signal);
+  line-height: 1.6;
+}
+
+.cyber-terminal-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.cyber-terminal-prefix {
+  color: var(--primary);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.cyber-terminal-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1rem;
+  margin-left: 2px;
+  background: var(--signal);
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+}
+
+.cyber-terminal-status {
+  border-top: 1px solid rgba(0, 255, 255, 0.3);
+  background: var(--background);
+  padding: 0.35rem 1rem;
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  color: rgba(224, 224, 224, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+/* ── Atmosphere ──────────────────────────────────────────── */
+
+.cyber-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--background);
+}
+
+.cyber-sun-orb {
+  position: absolute;
+  top: -120px;
+  right: -80px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, #FF9900, #FF00FF);
+  filter: blur(100px);
+  opacity: 0.15;
+}
+
+.cyber-grid-floor {
+  position: absolute;
+  bottom: 0;
+  left: -50%;
+  width: 200%;
+  height: 55%;
+  background-image:
+    linear-gradient(transparent 95%, #FF00FF 95%),
+    linear-gradient(90deg, transparent 95%, #FF00FF 95%);
+  background-size: 40px 40px;
+  transform: perspective(500px) rotateX(60deg) translateY(-100px) scale(2);
+  transform-origin: top center;
+  mask-image: linear-gradient(to bottom, transparent, black);
+  opacity: 0.35;
+}
+
+.cyber-circuit-texture {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+.cyber-chromatic-noise {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: linear-gradient(90deg,
+    rgba(255, 0, 0, 0.04),
+    rgba(0, 255, 0, 0.02),
+    rgba(0, 0, 255, 0.04));
+  pointer-events: none;
+}
+
+.cyber-scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.25) 2px,
+    rgba(0, 0, 0, 0.25) 4px
+  );
+  pointer-events: none;
+}
+
+.cyber-scanline-beam {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  z-index: 51;
+  background: linear-gradient(to bottom, transparent, rgba(0, 255, 255, 0.06), transparent);
+  animation: scanline-scroll 8s linear infinite;
+  pointer-events: none;
+}
+
+/* ── Icon diamond ────────────────────────────────────────── */
+
+.cyber-icon-diamond {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  transform: rotate(45deg);
+  border: 2px solid var(--primary);
+  transition: transform 200ms, border-color 200ms, box-shadow 200ms;
+}
+
+.cyber-icon-diamond:hover {
+  transform: rotate(90deg);
+  border-color: var(--secondary);
+  box-shadow: 0 0 15px rgba(0, 255, 255, 0.6);
+}
+
+.cyber-icon-diamond > span {
+  transform: rotate(-45deg);
+  font-size: 1rem;
+  color: var(--primary);
+}
+
+.cyber-icon-diamond:hover > span {
+  color: var(--secondary);
+}
+
+/* ── Reduced motion ──────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .cyber-glitch::before,
+  .cyber-glitch::after { animation: none; }
+  .cyber-glitch::before { clip-path: inset(10% 0 80% 0); transform: translate(-2px, 0); }
+  .cyber-glitch::after { clip-path: inset(60% 0 20% 0); transform: translate(2px, 0); }
+  .cyber-hero-title { animation: none; }
+  .cyber-typewriter { animation: none; width: 100%; border-right: none; }
+  .cyber-scanline-beam { animation: none; opacity: 0; }
+  .animated-border { animation: none; }
+  * { transition-duration: 0.01ms !important; }
+}
+
+@media (max-width: 639px) {
+  .cyber-scanline-beam { display: none; }
+  .cyber-glitch::before,
+  .cyber-glitch::after { animation: none; }
+}
