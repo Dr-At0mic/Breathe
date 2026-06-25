@@ -1,0 +1,18 @@
+{
+  "regionalComparison": {
+    "peers": [
+      { "direction": "N", "aqi": 128, "label": "Gurugram" },
+      { "direction": "NE", "aqi": 118, "label": "Noida" },
+      { "direction": "E", "aqi": 95, "label": "Ghaziabad" },
+      { "direction": "S", "aqi": 142, "label": "Faridabad" },
+      { "direction": "W", "aqi": 110, "label": "Delhi" }
+    ]
+  },
+  "peaks": {
+    "bands": [
+      { "label": "06:00–09:00", "aqi": 155 },
+      { "label": "12:00–15:00", "aqi": 138 },
+      { "label": "18:00–21:00", "aqi": 122 }
+    ]
+  }
+}

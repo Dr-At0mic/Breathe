@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authApi } from '../../api/auth';
+import { AuthLayout, CyberButton, CyberInput } from '../../components/cyber';
 
 export default function ForgotPasswordPage() {
   const nav = useNavigate();
@@ -49,75 +50,101 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="auth-page">
-      <h1>Reset password</h1>
-      {step === 'email' && (
-        <>
-          <p className="sub muted">Enter your account email and we&apos;ll send a reset code.</p>
-          <form onSubmit={requestOtp}>
-            <input
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-            {err && <p className="err">{err}</p>}
-            <button type="submit" disabled={loading}>
-              {loading ? 'Sending…' : 'Send reset code'}
-            </button>
-          </form>
-        </>
-      )}
-      {step === 'reset' && (
-        <>
-          <p className="sub muted">Enter the code sent to {email} and choose a new password.</p>
-          <form onSubmit={resetPassword}>
-            <input
-              placeholder="Reset code"
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              required
-            />
-            <input
-              type="password"
-              placeholder="New password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-              minLength={8}
-            />
-            <input
-              type="password"
-              placeholder="Confirm new password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              minLength={8}
-            />
-            {err && <p className="err">{err}</p>}
-            <button type="submit" disabled={loading}>
-              {loading ? 'Updating…' : 'Update password'}
-            </button>
-          </form>
-          <p>
-            <button type="button" className="link-btn" onClick={() => { setStep('email'); setErr(''); }}>
-              Use a different email
-            </button>
-          </p>
-        </>
-      )}
-      {step === 'done' && (
-        <>
-          <p className="sub">Your password has been updated.</p>
-          <button type="button" className="primary-btn" onClick={() => nav('/login')}>
-            Sign in
-          </button>
-        </>
-      )}
-      {step !== 'done' && (
-        <p><Link to="/login">Back to login</Link></p>
-      )}
-    </div>
+    <AuthLayout
+      title="Reset"
+      titleDataText="RESET"
+      subtitle="Recover access to your air quality uplink..."
+      terminalTitle="AUTH://PASSWORD_RECOVERY"
+      terminalLines={[
+        'Request one-time reset token via email channel.',
+        'Token expires after verification window.',
+      ]}
+      footer={
+        step !== 'done' ? (
+          <Link className="auth-layout__link" to="/login">← Back to login</Link>
+        ) : undefined
+      }
+    >
+      <div className="auth-layout__panel animated-border cyber-chamfer">
+        <div className="cyber-card cyber-chamfer">
+          {step === 'email' && (
+            <form className="auth-layout__form" onSubmit={requestOtp}>
+              <h2 className="cyber-card-title">Send reset code</h2>
+              <CyberInput
+                type="email"
+                label="Email"
+                placeholder="operator@domain.net"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              {err && <p className="auth-layout__err" role="alert">{err}</p>}
+              <div className="auth-layout__actions">
+                <CyberButton type="submit" variant="primary" disabled={loading}>
+                  {loading ? 'Sending…' : 'Send reset code'}
+                </CyberButton>
+              </div>
+            </form>
+          )}
+
+          {step === 'reset' && (
+            <form className="auth-layout__form" onSubmit={resetPassword}>
+              <h2 className="cyber-card-title">New password</h2>
+              <p className="auth-layout__step">Code sent to <strong>{email}</strong></p>
+              <CyberInput
+                label="Reset code"
+                placeholder="000000"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                required
+              />
+              <CyberInput
+                type="password"
+                label="New password"
+                placeholder="••••••••"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+                minLength={8}
+              />
+              <CyberInput
+                type="password"
+                label="Confirm password"
+                placeholder="••••••••"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                minLength={8}
+              />
+              {err && <p className="auth-layout__err" role="alert">{err}</p>}
+              <div className="auth-layout__actions">
+                <CyberButton type="submit" variant="primary" disabled={loading}>
+                  {loading ? 'Updating…' : 'Update password'}
+                </CyberButton>
+                <CyberButton
+                  type="button"
+                  variant="ghost"
+                  onClick={() => { setStep('email'); setErr(''); }}
+                >
+                  Use a different email
+                </CyberButton>
+              </div>
+            </form>
+          )}
+
+          {step === 'done' && (
+            <div className="auth-layout__form">
+              <h2 className="cyber-card-title">Password updated</h2>
+              <p className="auth-layout__step">Your password has been updated.</p>
+              <div className="auth-layout__actions">
+                <CyberButton type="button" variant="signal" onClick={() => nav('/login')}>
+                  Sign in
+                </CyberButton>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </AuthLayout>
   );
 }

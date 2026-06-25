@@ -1,0 +1,157 @@
+/* Auth pages — NeonVoid layout */
+
+.auth-layout {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem 3rem;
+  font-family: var(--font-ui);
+  color: var(--foreground);
+  background: var(--background);
+}
+
+.auth-layout__content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 28rem;
+}
+
+.auth-layout__hero {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.auth-layout__hero h1 {
+  font-size: clamp(2.5rem, 10vw, 4.5rem);
+  margin: 0 0 0.75rem;
+}
+
+.auth-layout__subtitle {
+  font-size: 0.95rem;
+  color: rgba(224, 224, 224, 0.75);
+  margin: 0.75rem 0 0;
+  min-height: 1.5rem;
+}
+
+.auth-layout__terminal {
+  margin-bottom: 1.5rem;
+}
+
+.auth-layout__panel {
+  margin-bottom: 1.25rem;
+}
+
+.auth-layout__panel .cyber-card-title {
+  margin-bottom: 1.25rem;
+}
+
+.auth-layout__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.auth-layout__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.auth-layout__links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.auth-layout__link {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--secondary);
+  text-decoration: none;
+  transition: color 150ms, text-shadow 150ms;
+}
+
+.auth-layout__link:hover {
+  color: var(--primary);
+  text-shadow: 0 0 5px var(--primary-a22);
+}
+
+.auth-layout__link-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.auth-layout__badges {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.auth-layout__badge {
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--signal-a30);
+  color: var(--signal);
+  background: var(--signal-a06);
+  box-shadow: var(--glow-signal);
+}
+
+.auth-layout__badge--warn {
+  border: 1px solid var(--tertiary-a50);
+  color: var(--tertiary);
+  background: var(--tertiary-a08);
+  box-shadow: 0 0 6px var(--tertiary-a30);
+}
+
+.auth-layout__err {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--destructive);
+  text-shadow: 0 0 6px rgba(224, 122, 143, 0.35);
+  margin: 0.5rem 0 0;
+  text-align: center;
+}
+
+.auth-layout__step {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--muted-foreground);
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.auth-layout__step strong {
+  color: var(--signal);
+}
+
+.auth-loading {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ui);
+  color: var(--signal);
+  background: var(--background);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  animation: pulse-glow 2s ease-in-out infinite;
+}

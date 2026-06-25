@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { locationsApi } from '../../api/user';
+import { CyberButton, PageFrame } from '../../components/cyber';
 
 export default function AddLocationPage() {
   const nav = useNavigate();
@@ -31,28 +32,43 @@ export default function AddLocationPage() {
   });
 
   return (
-    <div className="stack">
-      <Link to="/profile/locations" className="muted">← Back</Link>
-      <h2>Add saved location</h2>
-      <input placeholder="Search place" value={query} onChange={(e) => search(e.target.value)} />
-      <input placeholder="Custom title (optional)" value={title} onChange={(e) => setTitle(e.target.value)} />
-      <select value={label} onChange={(e) => setLabel(e.target.value)}>
-        <option value="custom">Custom</option>
-        <option value="home">Home</option>
-        <option value="work">Work</option>
-        <option value="gym">Gym</option>
-        <option value="family">Family</option>
-      </select>
-      <ul className="card-list">
+    <PageFrame title="Add Location" titleDataText="ADD LOC" subtitle="Search and save a place to your grid">
+      <Link to="/profile/locations" className="app-link">← Back to locations</Link>
+
+      <section className="cyber-card cyber-chamfer app-stack">
+        <div className="app-field">
+          <label htmlFor="place-search">Search place</label>
+          <input id="place-search" placeholder="City, address, landmark…" value={query} onChange={(e) => search(e.target.value)} />
+        </div>
+        <div className="app-field">
+          <label htmlFor="place-title">Custom title (optional)</label>
+          <input id="place-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </div>
+        <div className="app-field">
+          <label htmlFor="place-label">Label</label>
+          <select id="place-label" value={label} onChange={(e) => setLabel(e.target.value)}>
+            <option value="custom">Custom</option>
+            <option value="home">Home</option>
+            <option value="work">Work</option>
+            <option value="gym">Gym</option>
+            <option value="family">Family</option>
+          </select>
+        </div>
+      </section>
+
+      <ul className="card-list app-stack">
         {results.map((hit) => (
-          <li key={hit.placeId} className="card">
-            <strong>{hit.displayName}</strong>
-            <button type="button" className="primary-btn" onClick={() => save.mutate(hit)} disabled={save.isPending}>
+          <li key={hit.placeId} className="cyber-card cyber-chamfer row-between">
+            <div>
+              <strong>{hit.displayName}</strong>
+              <p className="app-muted">{hit.lat.toFixed(4)}, {hit.lon.toFixed(4)}</p>
+            </div>
+            <CyberButton type="button" variant="primary" fullWidth={false} onClick={() => save.mutate(hit)} disabled={save.isPending}>
               Save
-            </button>
+            </CyberButton>
           </li>
         ))}
       </ul>
-    </div>
+    </PageFrame>
   );
 }

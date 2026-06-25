@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notificationsApi } from '../api/user';
+import { CyberButton, PageFrame } from '../components/cyber';
 import type { NotificationItem } from '../types';
 
 export default function NotificationsPage() {
@@ -22,30 +23,30 @@ export default function NotificationsPage() {
   const items = data?.items || [];
 
   return (
-    <div className="stack">
-      <div className="row-between">
-        <h2>Notifications</h2>
-        {items.some((n) => !n.read) && (
-          <button type="button" className="secondary-btn" onClick={() => markAll.mutate()} disabled={markAll.isPending}>
-            Mark all read
-          </button>
-        )}
+    <PageFrame title="Alerts" titleDataText="ALERTS" subtitle="System notifications and air quality alerts">
+      {items.some((n) => !n.read) && (
+        <CyberButton type="button" variant="ghost" onClick={() => markAll.mutate()} disabled={markAll.isPending}>
+          Mark all read
+        </CyberButton>
+      )}
+      {isLoading && <p className="app-muted">Loading…</p>}
+      {items.length === 0 && !isLoading && <p className="app-muted">No notifications yet.</p>}
+      <div className="app-stack">
+        {items.map((n: NotificationItem) => (
+          <article
+            key={n.id}
+            className={`cyber-card cyber-chamfer app-list-card ${n.read ? '' : 'unread'}`}
+            onClick={() => { if (!n.read) markOne.mutate(n.id); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !n.read) markOne.mutate(n.id); }}
+            role="button"
+            tabIndex={0}
+          >
+            <strong>{n.title}</strong>
+            <p>{n.body}</p>
+            <small className="app-muted">{new Date(n.createdAt).toLocaleString()}</small>
+          </article>
+        ))}
       </div>
-      {isLoading && <p>Loading…</p>}
-      {items.length === 0 && <p className="muted">No notifications yet.</p>}
-      {items.map((n: NotificationItem) => (
-        <article
-          key={n.id}
-          className={`card ${n.read ? '' : 'unread'}`}
-          onClick={() => { if (!n.read) markOne.mutate(n.id); }}
-          role="button"
-          tabIndex={0}
-        >
-          <strong>{n.title}</strong>
-          <p>{n.body}</p>
-          <small>{new Date(n.createdAt).toLocaleString()}</small>
-        </article>
-      ))}
-    </div>
+    </PageFrame>
   );
 }
