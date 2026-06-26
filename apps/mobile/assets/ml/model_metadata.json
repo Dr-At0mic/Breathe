@@ -1,6 +1,6 @@
 {
   "model_version": "student-29city-v1",
-  "created_utc": "2026-06-14T12:19:52.604346Z",
+  "created_utc": "2026-06-26T05:53:55.640807Z",
   "framework": "onnxruntime",
   "input": {
     "name": "input_window",
