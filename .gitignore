@@ -19,8 +19,7 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 
-# ML artifacts (large; export via inv export-serving)
-ml/training/checkpoints/
+
 ml/training/logs/
 ml/training/data/cache/
 ml/training/data/processed/

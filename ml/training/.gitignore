@@ -6,12 +6,12 @@ __pycache__/
 data/cache/
 data/processed/
 data/raw/
-
-checkpoints/
+!checkpoints/
+!checkpoints/*.pt
 logs/
 exports/
 
-*.pt
+
 *.onnx
 *.onnx.data
 *.tflite
