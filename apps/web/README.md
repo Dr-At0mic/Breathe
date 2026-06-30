@@ -7,7 +7,7 @@ React + Vite user SPA — mirrors the Flutter mobile app against the NestJS API.
 ```bash
 cp .env.example .env   # VITE_API_BASE_URL=http://localhost:8080/v1
 npm install
-npm run dev            # http://localhost:5173
+npm run dev             # http://localhost:5173
 ```
 
 From repo root: `npm run web:dev`
