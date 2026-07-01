@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/network/api_config.dart';
@@ -473,7 +473,7 @@ class _LocationDetailsEditScreenState extends State<LocationDetailsEditScreen> {
                           latitude: _serverLat!,
                           longitude: _serverLon!,
                           borderRadius: context.cardRadius,
-                          onCenterMoved: (GeoPoint p) {
+                          onCenterMoved: (LatLng p) {
                             setState(() {
                               _draftLat = p.latitude;
                               _draftLon = p.longitude;

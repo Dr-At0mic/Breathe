@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/location/client_geo_context.dart';
@@ -172,11 +172,11 @@ class _PlanAheadScreenState extends State<PlanAheadScreen> {
     FocusScope.of(context).unfocus();
   }
 
-  GeoPoint _mapSeed({PlaceSearchResult? place}) {
+  LatLng _mapSeed({PlaceSearchResult? place}) {
     final geo = sl<ClientGeoContext>();
     final lat = place?.lat ?? geo.lat ?? 40.7128;
     final lon = place?.lon ?? geo.lon ?? -74.0060;
-    return GeoPoint(latitude: lat, longitude: lon);
+    return LatLng(lat, lon);
   }
 
   Future<void> _resolveAndSetOrigin(double lat, double lon) async {
@@ -234,7 +234,7 @@ class _PlanAheadScreenState extends State<PlanAheadScreen> {
   }
 
   Future<void> _pickOriginOnMap() async {
-    final point = await Navigator.of(context).push<GeoPoint>(
+    final point = await Navigator.of(context).push<LatLng>(
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) => MapPickerScreen(initial: _mapSeed(place: _origin)),
@@ -245,7 +245,7 @@ class _PlanAheadScreenState extends State<PlanAheadScreen> {
   }
 
   Future<void> _pickDestOnMap() async {
-    final point = await Navigator.of(context).push<GeoPoint>(
+    final point = await Navigator.of(context).push<LatLng>(
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) => MapPickerScreen(initial: _mapSeed(place: _dest)),

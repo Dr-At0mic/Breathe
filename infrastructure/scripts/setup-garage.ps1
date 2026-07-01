@@ -80,4 +80,4 @@ if ($bucketId) {
 Write-Host "`n=== Add these to your .env or docker-compose ===" -ForegroundColor Magenta
 Write-Host "GARAGE_ACCESS_KEY=$accessKey"
 Write-Host "GARAGE_SECRET_KEY=$secretKey"
-Write-Host "`nIMPORTANT: Save the secret key - it won't be shown again!" -ForegroundColor Red
+Write-Host "`nIMPORTANT: Save the secret key - it will not be shown again!" -ForegroundColor Red

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
+import 'package:latlong2/latlong.dart';
 
+import '../../../../core/maps/osm_map_config.dart';
+import '../../../../core/maps/osm_picker_map.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// OpenStreetMap preview with picker crosshair (pan map = move pin).
-/// Reported center updates via [onCenterMoved] (throttle parent setState if needed).
 class SavedLocationMapCard extends StatefulWidget {
   const SavedLocationMapCard({
     super.key,
@@ -17,30 +18,25 @@ class SavedLocationMapCard extends StatefulWidget {
   final double latitude;
   final double longitude;
   final double borderRadius;
-  final ValueChanged<GeoPoint> onCenterMoved;
+  final ValueChanged<LatLng> onCenterMoved;
 
   @override
   State<SavedLocationMapCard> createState() => _SavedLocationMapCardState();
 }
 
 class _SavedLocationMapCardState extends State<SavedLocationMapCard> {
-  late final MapController _controller;
+  final _mapKey = GlobalKey<OsmPickerMapState>();
 
   @override
-  void initState() {
-    super.initState();
-    _controller = MapController.withPosition(
-      initPosition: GeoPoint(
-        latitude: widget.latitude,
-        longitude: widget.longitude,
-      ),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  void didUpdateWidget(SavedLocationMapCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.latitude != widget.latitude ||
+        oldWidget.longitude != widget.longitude) {
+      _mapKey.currentState?.moveTo(
+        LatLng(widget.latitude, widget.longitude),
+        zoom: OsmMapConfig.editCardZoom,
+      );
+    }
   }
 
   @override
@@ -62,16 +58,11 @@ class _SavedLocationMapCardState extends State<SavedLocationMapCard> {
           borderRadius: BorderRadius.circular(widget.borderRadius),
           child: SizedBox(
             height: 220,
-            child: OSMFlutter(
-              controller: _controller,
-              onMapMoved: (region) => widget.onCenterMoved(region.center),
-              mapIsLoading: const Center(
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              osmOption: const OSMOption(
-                zoomOption: ZoomOption(initZoom: 16),
-                isPicker: true,
-              ),
+            child: OsmPickerMap(
+              key: _mapKey,
+              initialCenter: LatLng(widget.latitude, widget.longitude),
+              initialZoom: OsmMapConfig.editCardZoom,
+              onCenterChanged: widget.onCenterMoved,
             ),
           ),
         ),

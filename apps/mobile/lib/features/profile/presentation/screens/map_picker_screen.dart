@@ -1,37 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
+import 'package:latlong2/latlong.dart';
 
+import '../../../../core/maps/osm_picker_map.dart';
 import '../../../../core/theme/app_colors.dart';
 
-/// Full-screen OSM picker — avoids the small [AlertDialog] embed that can ANR / crash on some devices (e.g. Oppo).
+/// Full-screen map picker — pan/zoom the map; the center pin marks your spot.
 class MapPickerScreen extends StatefulWidget {
   const MapPickerScreen({super.key, required this.initial});
 
-  final GeoPoint initial;
+  final LatLng initial;
 
   @override
   State<MapPickerScreen> createState() => _MapPickerScreenState();
 }
 
 class _MapPickerScreenState extends State<MapPickerScreen> {
-  late final MapController _controller;
+  final _mapKey = GlobalKey<OsmPickerMapState>();
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = MapController.withPosition(initPosition: widget.initial);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _confirm() async {
-    final center = await _controller.centerMap;
-    if (!mounted) return;
-    Navigator.pop(context, center);
+  void _confirm() {
+    final map = _mapKey.currentState;
+    if (map == null) return;
+    Navigator.pop(context, map.center);
   }
 
   @override
@@ -57,30 +46,9 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
           ),
         ],
       ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: OSMFlutter(
-              controller: _controller,
-              mapIsLoading: const Center(
-                child: CircularProgressIndicator(),
-              ),
-              osmOption: const OSMOption(
-                zoomOption: ZoomOption(initZoom: 14),
-                isPicker: true,
-              ),
-            ),
-          ),
-          const IgnorePointer(
-            child: Center(
-              child: Icon(
-                Icons.location_on_rounded,
-                size: 44,
-                color: Colors.redAccent,
-              ),
-            ),
-          ),
-        ],
+      body: OsmPickerMap(
+        key: _mapKey,
+        initialCenter: widget.initial,
       ),
     );
   }

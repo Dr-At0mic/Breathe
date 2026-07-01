@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/location/client_geo_context.dart';
@@ -75,16 +75,16 @@ class _AddNewLocationScreenState extends State<AddNewLocationScreen> {
     );
   }
 
-  GeoPoint _pickerStartPoint() {
+  LatLng _pickerStartPoint() {
     final geo = sl<ClientGeoContext>();
     if (geo.lat != null && geo.lon != null) {
-      return GeoPoint(latitude: geo.lat!, longitude: geo.lon!);
+      return LatLng(geo.lat!, geo.lon!);
     }
-    return GeoPoint(latitude: 40.7128, longitude: -74.0060);
+    return const LatLng(40.7128, -74.0060);
   }
 
   Future<void> _pickOnMap() async {
-    final point = await Navigator.of(context).push<GeoPoint>(
+    final point = await Navigator.of(context).push<LatLng>(
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (ctx) => MapPickerScreen(initial: _pickerStartPoint()),

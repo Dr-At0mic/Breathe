@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/maps/osm_map_config.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/safe_network_image.dart';
@@ -844,11 +845,7 @@ class _DrivingRouteMapCardState extends State<_DrivingRouteMapCard> {
                         ),
                       ),
                       children: [
-                        TileLayer(
-                          urlTemplate:
-                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                          userAgentPackageName: 'com.msc.airquality.breathe',
-                        ),
+                        ...OsmMapConfig.mapChildren,
                         PolylineLayer(polylines: lines),
                         MarkerLayer(
                           markers: [
